@@ -24,18 +24,24 @@ export function Preview({ html, device }: { html: string; device: Device }) {
     return () => ro.disconnect();
   }, []);
 
-  const width = DEVICE_WIDTH[device];
-  const pad = device === "desktop" ? 0 : 48;
-  const scale = size.w ? Math.min(1, (size.w - pad) / width) : 1;
-  const frameH = device === "mobile" ? Math.min(size.h - 48, 844 * scale) / scale : (size.h - (device === "desktop" ? 0 : 48)) / scale;
+  // On an actual phone, the "mobile" preview fills the screen edge-to-edge (no fake device frame).
+  const native = device === "mobile" && size.w > 0 && size.w < 520;
+  const width = native ? size.w : DEVICE_WIDTH[device];
+  const pad = device === "desktop" || native ? 0 : 48;
+  const scale = native ? 1 : size.w ? Math.min(1, (size.w - pad) / width) : 1;
+  const frameH = native
+    ? size.h
+    : device === "mobile"
+      ? Math.min(size.h - 48, 844 * scale) / scale
+      : (size.h - (device === "desktop" ? 0 : 48)) / scale;
 
   return (
     <div ref={box} className="relative h-full w-full overflow-hidden">
       {size.w > 0 && (
         <div
           className={`absolute left-1/2 top-1/2 origin-center overflow-hidden bg-white transition-[width] duration-300 ${
-            device === "desktop" ? "" : "rounded-[28px] shadow-float ring-1 ring-black/10"
-          } ${device === "mobile" ? "ring-[10px] ring-ink-deep" : ""}`}
+            device === "desktop" || native ? "" : "rounded-[28px] shadow-float ring-1 ring-black/10"
+          } ${device === "mobile" && !native ? "ring-[10px] ring-ink-deep" : ""}`}
           style={{ width, height: frameH, transform: `translate(-50%, -50%) scale(${scale})` }}
         >
           <iframe

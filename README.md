@@ -88,13 +88,13 @@ All templates are pure React components rendered to static HTML. They are respon
 
 | Template | Personality | Signature interactions |
 |---|---|---|
+| **Studio** *(default)* | Creative-agency energy | Endless **name marquee**, oversized work rows that **expand on click**, reverse-scrolling skills band, underline wipes |
 | **Canvas** | Clean product showcase (matches the app's design system) | Floating orb, cards lift on hover, project letters shift, chips invert |
 | **Midnight** | Dark, developer-first | Glowing timeline dots, numbered sections, terminal contact card |
 | **Editorial** | Magazine serif on warm paper | Drop-cap lede, underline-draw links, sliding index rows |
 | **Bento** | Playful modular grid | Tiles lift, avatar tilts, hero ring expands, skill chips pop |
 | **Swiss** | International Typographic Style | Rows **flood with colour** on hover, red block morphs into a circle, sticky section numbers, arrows slide in |
 | **Brutal** | Neo-brutalist, loud & tactile | Infinite **skills ticker**, buttons that **press down** on click, sticker labels, wobbly chips |
-| **Studio** | Creative-agency energy | Endless **name marquee**, oversized work rows that **expand on click**, reverse-scrolling skills band, underline wipes |
 | **Ledger** | Typeset paper CV, print-ready | Collapsible entries with rotating markers, accent rule grows on hover, **prints as a clean CV** |
 
 | | | | |

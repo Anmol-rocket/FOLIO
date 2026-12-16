@@ -161,7 +161,7 @@ export default function LandingPage() {
 
       <footer className="mt-20 border-t border-hairline-soft">
         <div className="mx-auto flex max-w-[1280px] flex-col justify-between gap-6 px-4 py-12 text-sm text-steel sm:px-8 md:flex-row md:items-center">
-          <div className="flex items-center gap-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
             <Logo />
             <span>Resume to portfolio, beautifully.</span>
           </div>

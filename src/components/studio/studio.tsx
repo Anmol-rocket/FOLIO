@@ -172,8 +172,8 @@ export function Studio() {
               </button>
             ))}
           </div>
-          <button onClick={() => setShare(true)} className="btn-ghost btn-sm"><Share2 size={16} /> <span className="hidden sm:inline">Share</span></button>
-          <button onClick={onDownload} disabled={busy} className="btn-buy btn-sm">
+          <button onClick={() => setShare(true)} className="btn-ghost btn-sm" aria-label="Share or publish"><Share2 size={16} /> <span className="hidden sm:inline">Share</span></button>
+          <button onClick={onDownload} disabled={busy} className="btn-buy btn-sm" aria-label="Download website">
             {busy ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
             <span className="hidden sm:inline">Download</span>
           </button>
@@ -211,15 +211,24 @@ export function Studio() {
 
         {/* Preview */}
         <main className={`${mobileView === "preview" ? "flex" : "hidden"} min-w-0 flex-1 flex-col lg:flex`}>
-          <div className="flex items-center justify-between gap-3 px-5 pb-0 pt-3 text-xs text-steel">
+          {/* Phone: quick template switcher */}
+          <div className="scrollbar-none flex shrink-0 gap-2 overflow-x-auto border-b border-hairline-soft bg-canvas px-3 py-2.5 lg:hidden" role="group" aria-label="Template">
+            {TEMPLATES.map((t) => (
+              <button key={t.id} className="pill-tab shrink-0 !py-1.5" data-active={t.id === doc.settings.template} onClick={() => setTemplate(t.id)}>
+                <span className="size-2.5 rounded-full" style={{ background: t.accents[0] }} aria-hidden="true" />
+                {t.name}
+              </button>
+            ))}
+          </div>
+          <div className="hidden items-center justify-between gap-3 px-5 pb-0 pt-3 text-xs text-steel lg:flex">
             <span className="flex items-center gap-2">
               <span className="size-2 rounded-full" style={{ background: doc.settings.accent }} />
               {tpl.name} · {device[0].toUpperCase() + device.slice(1)} preview
             </span>
-            <span className="hidden sm:inline">Exactly what you&rsquo;ll download</span>
+            <span>Exactly what you&rsquo;ll download</span>
           </div>
-          <div className="min-h-0 flex-1 p-3 pb-20 sm:p-5 lg:pb-5">
-            <div className="h-full overflow-hidden rounded-2xl bg-[#e4e8ed]">
+          <div className="min-h-0 flex-1 pb-[68px] sm:p-5 sm:pb-20 lg:pb-5">
+            <div className="h-full overflow-hidden bg-[#e4e8ed] sm:rounded-2xl">
               <Preview html={html} device={device} />
             </div>
           </div>

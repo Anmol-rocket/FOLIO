@@ -15,7 +15,7 @@ export interface StoredDoc extends PortfolioDoc {
 }
 
 export function defaultSettings(): PortfolioSettings {
-  return { template: "canvas", accent: getTemplate("canvas").accents[0], hidden: [] };
+  return { template: "studio", accent: getTemplate("studio").accents[0], hidden: [] };
 }
 
 export function docFromParse(res: ParseResponse): StoredDoc {

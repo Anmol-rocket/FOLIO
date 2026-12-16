@@ -41,7 +41,7 @@ export function DesignPanel({
                 </div>
                 <div className="px-3 py-2.5">
                   <p className="text-sm font-bold text-ink-deep">{t.name}</p>
-                  <p className="truncate text-xs text-steel">{t.tagline}</p>
+                  <p className="text-xs leading-snug text-steel">{t.tagline}</p>
                 </div>
               </button>
             );

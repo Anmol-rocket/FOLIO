@@ -284,7 +284,7 @@ body{background:var(--canvas);color:var(--ink);font-family:"Montserrat",Helvetic
 .c-btn:active{transform:scale(.98)}
 .c-btn-sm{padding:8px 18px}
 .c-btn-ink{background:#000;color:#fff}.c-btn-ink:hover{background:var(--charcoal)}
-.c-btn-outline{border-color:var(--ink-deep);color:var(--ink-deep);padding:12px 28px}.c-btn-outline:hover{background:var(--ink-deep);color:#fff}
+.c-btn-outline{border-color:var(--ink-deep);color:var(--ink-deep);padding:12px 28px}@media (hover:hover){.c-btn-outline:hover{background:var(--ink-deep);color:#fff}}
 .c-btn-ghost{border-color:rgba(10,19,23,.12);color:var(--ink-deep)}.c-btn-ghost:hover{border-color:var(--ink-deep)}
 .c-btn-accent{background:var(--accent);color:#fff}.c-btn-accent:hover{filter:brightness(.92)}
 .c-btn-light{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.18)}.c-btn-light:hover{background:rgba(255,255,255,.2)}

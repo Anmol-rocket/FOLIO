@@ -97,7 +97,7 @@ export function HeroUpload() {
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-medium leading-tight">Create your portfolio</h2>
+            <h2 className="text-[22px] font-medium leading-tight sm:text-2xl">Create your portfolio</h2>
             <p className="mt-1 text-sm text-steel">Ready in about 10 seconds. Free, no account.</p>
           </div>
           <span className="rounded-full bg-[#1e7f3a] px-2.5 py-1 text-xs font-bold text-white">Free</span>
@@ -142,7 +142,7 @@ export function HeroUpload() {
               ) : (
                 <>
                   <span className="block text-[15px] font-bold text-ink-deep">{drag ? "Drop to select this file" : "Upload a PDF"}</span>
-                  <span className="block text-sm text-steel">Drag it here or browse · up to {maxMb} MB</span>
+                  <span className="block text-sm leading-snug text-steel">Drag it here or browse · up to {maxMb}&nbsp;MB</span>
                 </>
               )}
             </span>
@@ -202,8 +202,9 @@ export function HeroUpload() {
                 >
                   <span className="grid size-9 shrink-0 place-items-center rounded-full bg-ink-deep text-xs font-bold text-white">{s.initials}</span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-bold text-ink-deep">{s.name}</span>
-                    <span className="block truncate text-xs text-steel">{s.role} · {s.layout}</span>
+                    <span className="block text-sm font-bold text-ink-deep">{s.name}</span>
+                    <span className="block text-xs leading-snug text-steel">{s.role}</span>
+                    <span className="mt-0.5 block text-[11px] font-bold uppercase tracking-[0.04em] text-steel">{s.layout}</span>
                   </span>
                   <span
                     className={`grid size-5 shrink-0 place-items-center rounded-full border-2 ${selected ? "border-[#0143b5]" : "border-hairline"}`}

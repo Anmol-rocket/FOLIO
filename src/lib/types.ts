@@ -146,7 +146,7 @@ export interface ParseResponse {
   meta: ParseMeta;
 }
 
-export const TEMPLATE_IDS = ["canvas", "midnight", "editorial", "bento", "swiss", "brutal", "studio", "ledger"] as const;
+export const TEMPLATE_IDS = ["studio", "canvas", "midnight", "editorial", "bento", "swiss", "brutal", "ledger"] as const;
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
 
 /** Per-portfolio presentation settings (the "document" the studio edits). */

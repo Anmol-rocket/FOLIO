@@ -26,7 +26,7 @@ export function decodeShare(hash: string): { profile: Profile; settings: Portfol
     const s = data.s ?? ({} as PortfolioSettings);
     const ids: readonly TemplateId[] = TEMPLATE_IDS;
     const settings: PortfolioSettings = {
-      template: ids.includes(s.template) ? s.template : "canvas",
+      template: ids.includes(s.template) ? s.template : "studio",
       accent: typeof s.accent === "string" && /^#[0-9a-f]{3,8}$/i.test(s.accent) ? s.accent : "#0064e0",
       hidden: Array.isArray(s.hidden) ? s.hidden.filter((h): h is SectionKey => (SECTION_KEYS as readonly string[]).includes(h)) : [],
     };

@@ -50,7 +50,7 @@ export function FeatureShowcase() {
 
       <div className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-5">
         {/* A — templates, product-photo style */}
-        <article className="group relative min-h-[400px] overflow-hidden rounded-3xl bg-[#e6ecf4] sm:min-h-[460px] lg:col-span-3">
+        <article className="group relative min-h-[360px] overflow-hidden rounded-3xl bg-[#e6ecf4] sm:min-h-[460px] lg:col-span-3">
           <div className="absolute inset-x-8 top-8 sm:inset-x-10 sm:top-10">
             <p className="text-sm font-bold text-charcoal">Templates</p>
             <h3 className="mt-2 text-[28px] font-medium leading-tight sm:text-4xl">Eight looks for every kind of role.</h3>
@@ -101,7 +101,7 @@ export function FeatureShowcase() {
           <p className="mt-3 text-charcoal">The whole portfolio is packed into the link. Nothing is uploaded or stored.</p>
           <div className="mt-auto pt-8" aria-hidden="true">
             <div className="flex items-center gap-2 rounded-lg border border-hairline p-1.5 pl-3">
-              <span className="min-w-0 flex-1 truncate font-mono text-xs text-charcoal">folio-three-ivory-20.vercel.app/p#N4IgbiBcCMA0IA…</span>
+              <span className="min-w-0 flex-1 truncate font-mono text-xs text-charcoal">…vercel.app/p#N4IgbiBcCMA0IA</span>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-black px-4 py-2 text-xs font-bold text-white">
                 <Copy size={13} /> Copy
               </span>

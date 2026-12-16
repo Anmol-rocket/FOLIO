@@ -61,6 +61,17 @@ export function fontFaceCss(fonts: FontFile[], src: (file: string) => string): s
 
 export const TEMPLATES: TemplateDef[] = [
   {
+    id: "studio",
+    name: "Studio",
+    tagline: "Creative agency energy",
+    description: "Endless name marquee, oversized work rows that expand on click and serif-italic accents. For designers & makers.",
+    swatch: ["#ecebe6", "#141413", "#141413"],
+    accents: ["#ff4d00", "#2b59ff", "#0b8f6a", "#c2185b", "#141413"],
+    fonts: [F.bricolage, F.instrumentItalic],
+    css: studioCss,
+    Component: StudioTemplate,
+  },
+  {
     id: "canvas",
     name: "Canvas",
     tagline: "Clean product showcase",
@@ -127,17 +138,6 @@ export const TEMPLATES: TemplateDef[] = [
     Component: BrutalTemplate,
   },
   {
-    id: "studio",
-    name: "Studio",
-    tagline: "Creative agency energy",
-    description: "Endless name marquee, oversized work rows that expand on click and serif-italic accents. For designers & makers.",
-    swatch: ["#ecebe6", "#141413", "#141413"],
-    accents: ["#ff4d00", "#2b59ff", "#0b8f6a", "#c2185b", "#141413"],
-    fonts: [F.bricolage, F.instrumentItalic],
-    css: studioCss,
-    Component: StudioTemplate,
-  },
-  {
     id: "ledger",
     name: "Ledger",
     tagline: "Typeset CV, print-ready",
@@ -147,7 +147,7 @@ export const TEMPLATES: TemplateDef[] = [
     fonts: [F.newsreader, F.newsreaderItalic, F.inter],
     css: ledgerCss,
     Component: LedgerTemplate,
-  },
+  }
 ];
 
 export function getTemplate(id: string | undefined): TemplateDef {
