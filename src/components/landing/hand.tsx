@@ -53,7 +53,7 @@ export function Illustration({
   return (
     <div className={`relative isolate ${className}`}>
       <div className={`absolute inset-[6%] -z-10 ${tint}`} style={{ borderRadius: BLOBS[blob % BLOBS.length] }} aria-hidden="true" />
-      <Image src={src} alt={alt} width={width} height={height} priority={priority} className="ink-illustration wiggle relative h-auto w-full" />
+      <Image src={src} alt={alt} width={width} height={height} priority={priority} className="ink-illustration relative h-auto w-full" />
     </div>
   );
 }

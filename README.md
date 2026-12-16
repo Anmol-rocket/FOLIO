@@ -48,7 +48,7 @@ Next.js 16 · React 19 · TypeScript · Tailwind CSS v4 · pdf.js · Zod · Vite
 **👉 https://folio-three-ivory-20.vercel.app/** (deployed on Vercel)
 
 Try it in 10 seconds:
-1. Open the link and click **Aarav Mehta** (single-column) or **Priya Nair** (two-column) under *"Try a synthetic sample"*, or drop your own PDF resume.
+1. Open the link and click **Aarav** (single-column) or **Priya** (two-column) under *"No resume handy? Borrow one"*, or drop your own PDF resume.
 2. In the studio, use **‹ ›** to cycle through the 8 templates, switch device frames, and edit anything in the **Content** tab.
 3. Click **Share** for a live link, or **Download** for a self-contained website.
 
@@ -139,7 +139,7 @@ npm run dev
 # → open http://localhost:3000
 ```
 
-Click **Aarav Mehta** or **Priya Nair** under *"Try a synthetic sample"* to run the whole pipeline without your own resume.
+Click **Aarav** or **Priya** under *"No resume handy? Borrow one"* to run the whole pipeline without your own resume.
 
 ### Scripts
 
@@ -400,15 +400,27 @@ What made this possible:
 
 ## Screenshots
 
+### Landing page
+
+| Hero: hand-drawn scene + one-step uploader | Why Folio: illustrated story |
+|---|---|
+| ![](docs/screenshots/01-landing.png) | ![](docs/screenshots/12-story.png) |
+| **Template gallery** | **How it works** |
+| ![](docs/screenshots/02-templates.png) | ![](docs/screenshots/13-how-it-works.png) |
+| **FAQ** | **Final call to action** |
+| ![](docs/screenshots/14-faq.png) | ![](docs/screenshots/15-cta.png) |
+
+### App
+
 | Upload & processing | Studio |
 |---|---|
 | ![](docs/screenshots/03-processing.png) | ![](docs/screenshots/04-studio.png) |
-| **Template switcher (Swiss)** | **Structured editor (Studio template)** |
+| **Template switcher (Swiss)** | **Structured editor (Bento template)** |
 | ![](docs/screenshots/05-studio-template-switcher.png) | ![](docs/screenshots/06-studio-editor.png) |
 | **Parse report + phone preview** | **Share & export** |
 | ![](docs/screenshots/07-studio-report-mobile.png) | ![](docs/screenshots/08-share-export.png) |
-| **Template gallery** | **Error handling** |
-| ![](docs/screenshots/02-templates.png) | ![](docs/screenshots/09-error-handling.png) |
+| **Strict resume check (an invoice is rejected)** | |
+| ![](docs/screenshots/09-error-handling.png) | |
 
 **Mobile**
 

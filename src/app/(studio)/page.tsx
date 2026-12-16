@@ -80,9 +80,7 @@ export default function LandingPage() {
             {TEMPLATES.map((t, i) => (
               <article key={t.id} className="group flex flex-col">
                 <div
-                  className={`overflow-hidden rounded-2xl ring-1 ring-black/10 transition duration-500 group-hover:-translate-y-1.5 group-hover:shadow-[0_24px_48px_-24px_rgba(10,19,23,0.45)] ${
-                    i % 2 ? "group-hover:rotate-1" : "group-hover:-rotate-1"
-                  }`}
+                  className="overflow-hidden rounded-2xl ring-1 ring-black/10 transition-shadow duration-300 group-hover:ring-black/25"
                   style={{ background: t.swatch[0] }}
                 >
                   <TemplateThumb id={t.id} />
@@ -133,7 +131,7 @@ export default function LandingPage() {
             <h2 className="mt-1 text-[30px] font-medium leading-tight sm:text-[44px]">Before you ask&hellip;</h2>
             <div className="relative mt-8 hidden max-w-[300px] lg:block">
               <div className="absolute inset-[8%] -z-10 bg-blush" style={{ borderRadius: "42% 58% 38% 62% / 55% 40% 60% 45%" }} aria-hidden="true" />
-              <Image src="/illustrations/glasses.webp" alt="" width={682} height={981} className="ink-illustration wiggle h-auto w-full" />
+              <Image src="/illustrations/glasses.webp" alt="" width={682} height={981} className="ink-illustration h-auto w-full" />
             </div>
           </div>
           <div className="divide-y divide-hairline-soft border-y border-hairline-soft">
@@ -156,7 +154,7 @@ export default function LandingPage() {
               alt="A doodle character in pixel sunglasses throwing up rock-on hands, captioned LET'S GOOOOO!"
               width={487}
               height={673}
-              className="ink-illustration wiggle mx-auto h-auto w-[62%] max-w-[300px] md:w-full"
+              className="ink-illustration mx-auto h-auto w-[62%] max-w-[300px] md:w-full"
             />
             <div className="text-center md:text-left">
               <h2 className="text-[34px] font-medium leading-tight sm:text-[52px]">Ready when your resume is.</h2>

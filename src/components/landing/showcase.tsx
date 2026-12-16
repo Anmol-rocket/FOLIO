@@ -91,7 +91,7 @@ export function Story() {
           kicker="fix anything"
           title="Change a word, see it instantly."
           image={
-            <div className="wiggle relative mx-auto max-w-[560px] -rotate-1 overflow-hidden rounded-2xl ring-1 ring-black/10 shadow-[0_30px_60px_-30px_rgba(10,19,23,0.45)]">
+            <div className="relative mx-auto max-w-[560px] overflow-hidden rounded-xl ring-1 ring-black/10">
               <Image src="/showcase/studio-editor.webp" alt="The Folio studio: editor on the left, live portfolio preview on the right" width={1200} height={750} className="h-auto w-full" />
             </div>
           }

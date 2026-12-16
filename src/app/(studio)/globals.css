@@ -71,8 +71,6 @@
 @layer components {
   /* Illustrations are drawn on white paper — multiply drops the paper onto any tint behind them. */
   .ink-illustration { mix-blend-mode: multiply; }
-  .wiggle { transition: transform .5s cubic-bezier(.2,.7,.2,1); }
-  .wiggle:hover { transform: rotate(-2deg) scale(1.02); }
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
       .reveal { animation: reveal-up linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
