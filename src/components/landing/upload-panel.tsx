@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, FileUp, X } from "lucide-react";
+import { AlertTriangle, ArrowRight, Check, FileUp, X } from "lucide-react";
 import { useResumeUpload } from "@/hooks/use-resume-upload";
 import { PREF_EVENT, getPreferredTemplate, loadDoc, setPreferredTemplate } from "@/lib/store";
 import type { TemplateId } from "@/lib/types";
@@ -121,7 +121,19 @@ export function HeroUpload() {
           }}
         />
 
-        {state.phase === "error" && (
+        {state.phase === "error" && state.error.code === "NOT_A_RESUME" && (
+          <NotAResumeNote
+            fileName={state.fileName}
+            reason={state.error.message !== state.error.title ? state.error.message : ""}
+            onRetry={() => {
+              reset();
+              openPicker();
+            }}
+            onDismiss={reset}
+          />
+        )}
+
+        {state.phase === "error" && state.error.code !== "NOT_A_RESUME" && (
           <div role="alert" className="mt-4 flex max-w-[560px] gap-3 border-l-4 border-critical bg-critical/5 py-3 pl-4 pr-2 animate-fade">
             <AlertTriangle size={18} className="mt-0.5 shrink-0 text-critical" />
             <div className="min-w-0 flex-1 text-sm">
@@ -206,5 +218,64 @@ export function HeroUpload() {
         <ProcessingOverlay fileName={state.fileName} step={state.step} progress={state.progress} onCancel={cancel} />
       )}
     </section>
+  );
+}
+
+/**
+ * Friendly, illustrated note shown when the strict resume check rejects a
+ * file — names the file, says why, and shows what a resume needs to have.
+ */
+function NotAResumeNote({
+  fileName,
+  reason,
+  onRetry,
+  onDismiss,
+}: {
+  fileName?: string;
+  reason: string;
+  onRetry: () => void;
+  onDismiss: () => void;
+}) {
+  return (
+    <div role="alert" className="relative mt-5 max-w-[560px] animate-fade rounded-3xl bg-blush/70 p-5 pr-4 sm:p-6">
+      <button className="icon-btn absolute right-3 top-3 size-8 bg-transparent" onClick={onDismiss} aria-label="Dismiss">
+        <X size={15} />
+      </button>
+      <div className="flex gap-4 sm:gap-5">
+        <div className="relative shrink-0 self-start">
+          <Image src="/avatars/doodle.webp" alt="" width={112} height={114} className="size-[84px] sm:size-[104px]" />
+          <p className="font-hand absolute -bottom-3 left-1/2 w-max -translate-x-1/2 -rotate-6 text-[20px] leading-none text-primary">hmm…</p>
+        </div>
+        <div className="min-w-0 flex-1 pr-6 text-sm">
+          <p className="text-base font-bold text-ink-deep">That doesn&rsquo;t look like a resume</p>
+          {fileName && (
+            <p className="mt-1 inline-flex max-w-full items-center gap-1.5 rounded-full bg-canvas px-2.5 py-1 text-xs font-bold text-charcoal">
+              <FileUp size={12} className="shrink-0" />
+              <span className="truncate">{fileName}</span>
+            </p>
+          )}
+          <p className="mt-2 leading-relaxed text-charcoal">
+            {reason || "We read the whole file but couldn't find what a resume usually has."}
+          </p>
+        </div>
+      </div>
+      <div className="mt-5 border-t border-ink-deep/10 pt-4">
+        <p className="font-hand text-[22px] leading-none text-ink-deep">a resume we can read has…</p>
+        <ul className="mt-3 grid gap-x-5 gap-y-1.5 text-sm text-charcoal sm:grid-cols-2">
+          {["Your name and email or phone", "Experience or projects", "Education or skills", "Selectable text (not a scan)"].map((t) => (
+            <li key={t} className="flex items-center gap-2">
+              <Check size={14} strokeWidth={2.5} className="shrink-0 text-ink-deep" />
+              {t}
+            </li>
+          ))}
+        </ul>
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <button type="button" onClick={onRetry} className="btn-buy !px-5 !py-2.5 text-sm">
+            Choose another PDF
+          </button>
+          <span className="text-sm text-steel">or borrow a sample resume below</span>
+        </div>
+      </div>
+    </div>
   );
 }
