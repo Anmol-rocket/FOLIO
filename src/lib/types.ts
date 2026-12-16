@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { AvatarId } from "./avatars";
 
 /**
  * Canonical profile model produced by the parser and consumed by every
@@ -154,6 +155,8 @@ export interface PortfolioSettings {
   template: TemplateId;
   accent: string;
   hidden: SectionKey[];
+  /** Hero illustration; undefined = the template's own pick, "none" = hidden. */
+  avatar?: AvatarId | "none";
 }
 
 export interface PortfolioDoc {

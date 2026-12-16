@@ -10,9 +10,13 @@ import {
   displayUrl,
   ext,
   initials,
-  stats,
+
   telHref,
   visibility,
+  Avatar,
+  highlights,
+  keyFacts,
+  statusLine,
   type TemplateProps,
 } from "./shared";
 
@@ -20,9 +24,11 @@ import {
  * BENTO — a playful, modular grid. Every piece of the resume becomes a tile,
  * so sparse resumes still look intentional and dense ones stay scannable.
  */
-export function BentoTemplate({ profile: p, settings }: TemplateProps) {
+export function BentoTemplate({ profile: p, settings, avatar }: TemplateProps) {
   const v = visibility(p, settings);
-  const nums = stats(p, v);
+  const h = highlights(p);
+  const status = statusLine(h);
+  const nums = keyFacts(p, v, 3, h);
   const skills = allSkills(p);
   const hasSide = Boolean(p.contact.location || p.contact.email || p.contact.phone);
 
@@ -31,7 +37,8 @@ export function BentoTemplate({ profile: p, settings }: TemplateProps) {
       <ProgressBar />
       <main id="top" className="b-wrap">
         <div className="b-grid">
-          <section className={`b-tile b-hero ${hasSide ? "b-span3" : "b-span4"} rise`}>
+          <section className={`b-tile b-hero ${hasSide ? "b-span3" : "b-span4"}${avatar ? ` b-hero-art b-art-${avatar.shape}` : ""} rise`}>
+            {avatar && <Avatar a={avatar} className="b-figure" />}
             <div className="b-hero-top">
               <span className="b-avatar">{initials(p.name)}</span>
               {p.links[0] && (
@@ -40,6 +47,12 @@ export function BentoTemplate({ profile: p, settings }: TemplateProps) {
             </div>
             <h1 className="b-name">{p.name || "Portfolio"}</h1>
             {p.headline && <p className="b-headline">{p.headline}</p>}
+            {status && (
+              <p className="b-now">
+                {h.now && <span className="b-dot" aria-hidden="true" />}
+                <span>{status.lead}</span> {[status.role, status.company].filter(Boolean).join(" @ ")}
+              </p>
+            )}
           </section>
 
           {hasSide && (
@@ -205,6 +218,17 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Grotesk","Inter",s
 .b-span2{grid-column:span 2}.b-span3{grid-column:span 3}.b-span4{grid-column:span 4}
 .b-hero{background:var(--accent);color:#fff;border:0;min-height:320px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
 .b-hero::after{content:"";position:absolute;right:-90px;bottom:-120px;width:360px;height:360px;border-radius:50%;border:56px solid rgba(255,255,255,.12)}
+.b-hero-art::after{display:none}
+.b-figure{position:absolute;right:20px;bottom:0;height:92%;width:auto;max-width:48%;object-fit:contain;object-position:100% 100%;pointer-events:none;transition:transform .8s cubic-bezier(.2,.7,.2,1);transform-origin:50% 100%}
+.b-hero:hover .b-figure{transform:translateY(-6px)}
+.b-art-circle .b-figure{height:auto;width:min(40%,250px);aspect-ratio:1;bottom:50%;right:36px;transform:translateY(50%);border-radius:50%;box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+.b-art-circle:hover .b-figure{transform:translateY(calc(50% - 6px))}
+.b-art-frame .b-figure,.b-art-scene .b-figure{top:20px;right:20px;bottom:20px;height:auto;width:min(40%,280px);max-width:none;object-fit:cover;border-radius:20px}
+.b-art-ink .b-figure{filter:invert(1);opacity:.92}
+.b-hero-art .b-name,.b-hero-art .b-headline,.b-hero-art .b-now{max-width:60%}
+.b-now{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:22px;font-size:14px;font-weight:600;background:rgba(0,0,0,.22);padding:8px 14px;border-radius:14px;position:relative;z-index:1;align-self:flex-start}
+.b-now>span:not(.b-dot){opacity:.75;font-weight:500}
+.b-dot{width:8px;height:8px;border-radius:50%;background:#b4f461;box-shadow:0 0 0 3px rgba(180,244,97,.25)}
 .b-hero-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .b-avatar{width:64px;height:64px;border-radius:20px;background:rgba(0,0,0,.22);display:grid;place-items:center;font-size:22px;font-weight:700}
 .b-status{display:inline-flex;align-items:center;gap:8px;background:rgba(0,0,0,.28);padding:8px 14px;border-radius:100px;font-size:13px;font-weight:600;text-decoration:none;color:#fff;position:relative;z-index:1}
@@ -268,7 +292,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Grotesk","Inter",s
 .b-link small{color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .b-foot{display:flex;justify-content:space-between;padding:28px 6px 8px;color:var(--mute);font-size:13px}
 @media (max-width:1023px){.b-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.b-span3,.b-span4{grid-column:span 2}.b-side{grid-column:span 2}.b-stats{grid-column:span 2;grid-template-columns:repeat(3,1fr)}.b-stats div{border:0}}
-@media (max-width:640px){.b-wrap{padding:12px}.b-grid{grid-template-columns:1fr;gap:10px}.b-span2,.b-span3,.b-span4,.b-side,.b-stats{grid-column:span 1}.b-tile{padding:22px;border-radius:24px}.b-hero{min-height:260px}.b-exp{grid-template-columns:1fr}.b-stats strong{font-size:32px}.b-stats div{flex-direction:column;gap:0}.b-ptitle{font-size:26px}}
+@media (max-width:640px){.b-wrap{padding:12px}.b-grid{grid-template-columns:1fr;gap:10px}.b-span2,.b-span3,.b-span4,.b-side,.b-stats{grid-column:span 1}.b-tile{padding:22px;border-radius:24px}.b-hero{min-height:260px}.b-hero-art{padding-bottom:230px}.b-hero-art .b-name,.b-hero-art .b-headline,.b-hero-art .b-now{max-width:none}.b-figure{height:220px;max-width:80%;right:12px}.b-art-circle .b-figure{width:190px;bottom:20px;transform:none}.b-art-frame .b-figure,.b-art-scene .b-figure{top:auto;left:22px;right:22px;bottom:22px;width:auto;height:200px}.b-exp{grid-template-columns:1fr}.b-stats strong{font-size:32px}.b-stats div{flex-direction:column;gap:0}.b-ptitle{font-size:26px}}
 .b-chip{transition:background .2s,transform .2s}.b-skills .b-chip:hover{background:var(--accent);border-color:var(--accent);transform:translateY(-2px)}
 .b-avatar{transition:transform .5s cubic-bezier(.2,.7,.2,1)}.b-hero:hover .b-avatar{transform:rotate(-8deg) scale(1.05)}
 .b-hero::after{transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}.b-hero:hover::after{transform:scale(1.15) translate(-12px,-12px)}

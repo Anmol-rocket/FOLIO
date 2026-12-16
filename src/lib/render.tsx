@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { fontFaceCss, getTemplate } from "@/templates";
 import type { PortfolioSettings, Profile } from "./types";
+import { resolveAvatar } from "./avatars";
 
 const t = (s: string) => (s ?? "").trim();
 const tl = (a: string[]) => (a ?? []).map(t).filter(Boolean);
@@ -43,6 +44,10 @@ export interface RenderOptions {
   fontBase?: string;
   /** file name → data: URI, used by the export so the HTML has zero external requests. */
   inlineFonts?: Record<string, string>;
+  /** Base URL for /public/avatars images (preview). */
+  assetBase?: string;
+  /** avatar file name → data: URI (export). */
+  inlineAssets?: Record<string, string>;
 }
 
 export function renderPortfolioHtml(rawProfile: Profile, settings: PortfolioSettings, opts: RenderOptions = {}): string {
@@ -50,7 +55,9 @@ export function renderPortfolioHtml(rawProfile: Profile, settings: PortfolioSett
   const fontBase = opts.fontBase ?? "/fonts/";
   const tpl = getTemplate(settings.template);
   const accent = /^#[0-9a-f]{3,8}$/i.test(settings.accent) ? settings.accent : tpl.accents[0];
-  const body = renderToStaticMarkup(<tpl.Component profile={profile} settings={{ ...settings, accent }} />);
+  const assetBase = opts.assetBase ?? "/avatars/";
+  const avatar = resolveAvatar(settings.avatar, tpl.avatar, profile.name, (f) => opts.inlineAssets?.[f] ?? assetBase + f);
+  const body = renderToStaticMarkup(<tpl.Component profile={profile} settings={{ ...settings, accent }} avatar={avatar} />);
   const title = profile.name ? `${profile.name}${profile.headline ? ` — ${profile.headline}` : ""}` : "Portfolio";
   const description = (profile.about || profile.headline || "Personal portfolio").slice(0, 160);
 
@@ -63,7 +70,7 @@ export function renderPortfolioHtml(rawProfile: Profile, settings: PortfolioSett
 <meta name="description" content="${escapeHtml(description)}">
 <meta property="og:title" content="${escapeHtml(title)}">
 <meta property="og:description" content="${escapeHtml(description)}">
-<meta property="og:type" content="profile">
+<meta property="og:type" content="profile">${avatar && /^https?:/.test(avatar.src) ? `\n<meta property="og:image" content="${escapeHtml(avatar.src)}">` : ""}
 <meta name="theme-color" content="${accent}">
 <link rel="icon" href="data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='32' fill='${accent}'/><text x='32' y='42' text-anchor='middle' font-family='Arial,sans-serif' font-size='28' font-weight='700' fill='#fff'>${escapeHtml(initialsOf(profile.name))}</text></svg>`)}">
 <meta name="generator" content="Folio by Work2Hire — resume to portfolio">

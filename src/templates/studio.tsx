@@ -6,8 +6,12 @@ import {
   dateRange,
   displayUrl,
   ext,
+  Avatar,
   firstName,
+  highlights,
+  keyFacts,
   motionCss,
+  statusLine,
   navItems,
   telHref,
   visibility,
@@ -19,8 +23,12 @@ import {
  * project rows that expand on click (native <details>, no JS), serif-italic
  * accents and a reverse-scrolling skills band.
  */
-export function StudioTemplate({ profile: p, settings }: TemplateProps) {
+export function StudioTemplate({ profile: p, settings, avatar }: TemplateProps) {
   const v = visibility(p, settings);
+  const h = highlights(p);
+  const status = statusLine(h);
+  const facts = keyFacts(p, v, 3, h);
+  const ring = [p.headline || "Portfolio", h.location || firstName(p.name), h.topSkills[0]].filter(Boolean).join("  ✳  ").toUpperCase().slice(0, 64) + "  ✳";
   const nav = navItems(v);
   const skills = allSkills(p);
   const paragraphs = aboutParagraphs(p.about);
@@ -53,9 +61,35 @@ export function StudioTemplate({ profile: p, settings }: TemplateProps) {
             </div>
           </div>
           <div className="t-wrap t-hero-meta">
-            {p.headline && <p className="t-role rise">{p.headline}</p>}
-            {p.contact.location && <p className="t-loc rise rise-2">Based in <em>{p.contact.location}</em></p>}
-            <a href={v.projects ? "#projects" : "#experience"} className="t-scroll rise rise-3" aria-label="Scroll to work">
+            {avatar && (
+              <figure className={`t-sticker rise t-sticker-${avatar.shape}`}>
+                <svg className="t-ring" viewBox="0 0 200 200" aria-hidden="true">
+                  <defs><path id="t-ring-path" d="M100,100 m-86,0 a86,86 0 1,1 172,0 a86,86 0 1,1 -172,0" /></defs>
+                  <text><textPath href="#t-ring-path" textLength="538" lengthAdjust="spacing">{ring}</textPath></text>
+                </svg>
+                <Avatar a={avatar} className="t-face" />
+              </figure>
+            )}
+            <div className="t-hero-copy rise rise-2">
+              {p.headline && <p className="t-role">{p.headline}</p>}
+              {status && (
+                <p className="t-status">
+                  {h.now && <span className="t-live" aria-hidden="true" />}
+                  {status.lead} {status.role && <>{status.role} </>}{status.company && <>at <em>{status.company}</em></>}
+                </p>
+              )}
+            </div>
+            <div className="t-hero-side rise rise-3">
+              {p.contact.location && <p className="t-loc">Based in <em>{p.contact.location}</em></p>}
+              {facts.length > 0 && (
+                <dl className="t-facts">
+                  {facts.map((f) => (
+                    <div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>
+                  ))}
+                </dl>
+              )}
+            </div>
+            <a href={v.projects ? "#projects" : "#experience"} className="t-scroll rise rise-4" aria-label="Scroll to work">
               <span>Scroll</span>↓
             </a>
           </div>
@@ -227,7 +261,24 @@ em{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:0}
 .t-marquee-set{display:inline-flex;align-items:baseline;gap:.35em;padding-right:.35em;font-size:clamp(72px,14vw,220px);font-weight:700;letter-spacing:-.05em;line-height:1}
 .t-marquee-set em{font-size:.42em;color:var(--accent-ink);letter-spacing:-.01em}
 @keyframes t-slide{to{transform:translateX(-50%)}}
-.t-hero-meta{display:grid;grid-template-columns:1.2fr 1fr auto;gap:24px;align-items:end;padding-top:24px;padding-bottom:36px}
+.t-hero-meta{display:grid;grid-template-columns:auto 1.25fr 1fr auto;gap:36px;align-items:center;padding-top:28px;padding-bottom:40px}
+.t-sticker{position:relative;width:176px;height:176px;margin:0;flex:none}
+.t-ring{position:absolute;inset:0;width:100%;height:100%;animation:t-spin 28s linear infinite}
+.t-ring text{font-size:11.5px;font-weight:700;letter-spacing:.14em;fill:var(--ink)}
+.t-face{position:absolute;inset:26px;width:124px;height:124px;border-radius:50%;object-fit:cover;background:color-mix(in srgb,var(--accent) 16%,var(--paper))}
+.t-sticker-cutout .t-face,.t-sticker-ink .t-face{object-fit:contain;object-position:50% 100%;padding:8px 6px 0}
+.t-sticker-scene .t-face,.t-sticker-frame .t-face{object-position:50% 25%}
+@keyframes t-spin{to{transform:rotate(360deg)}}
+.t-hero-copy{display:grid;gap:14px}
+.t-status{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .3em;font-size:17px;color:var(--mute)}
+.t-status em{color:var(--ink);font-size:1.18em}
+.t-live{width:9px;height:9px;border-radius:50%;background:var(--accent);align-self:center;margin-right:4px;box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 60%,transparent);animation:t-pulse 2.4s ease-out infinite}
+@keyframes t-pulse{70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.t-hero-side{display:grid;gap:18px;align-content:center}
+.t-facts{display:flex;gap:28px;margin:0}
+.t-facts div{display:flex;flex-direction:column-reverse}
+.t-facts dt{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+.t-facts dd{margin:0;font-size:34px;font-weight:600;letter-spacing:-.04em;line-height:1.05}
 .t-role{font-size:clamp(22px,2.4vw,30px);font-weight:500;letter-spacing:-.02em;line-height:1.15;max-width:18ch}
 .t-loc{color:var(--mute);font-size:18px}
 .t-scroll{display:grid;place-items:center;width:84px;height:84px;border:1px solid var(--ink);border-radius:50%;text-decoration:none;font-size:13px;line-height:1.1;transition:background .3s,color .3s}
@@ -290,7 +341,7 @@ em{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:0}
 .t-contact-links a:hover{background:var(--paper);color:var(--ink)}
 .t-foot{display:flex;justify-content:space-between;gap:12px;background:var(--ink);color:color-mix(in srgb,var(--paper) 60%,transparent);padding:22px 40px;font-size:13px;border-top:1px solid #2a2a28}
 ${motionCss(".t-statement,.t-work-row,.t-exp-row,.t-cols>div,.t-contact-title")}
-@media (prefers-reduced-motion:reduce){.t-marquee-track,.t-band-track{animation:none}}
-@media (max-width:900px){.t-links{display:none}.t-pill{margin-left:auto}.t-about,.t-exp-row{grid-template-columns:1fr;gap:10px}.t-hero-meta{grid-template-columns:1fr auto}.t-loc{grid-row:2}.t-scroll{grid-row:1 / span 2;grid-column:2;width:70px;height:70px}.t-work-row summary{grid-template-columns:36px 1fr 28px;gap:12px}.t-work-meta{display:none}.t-work-body{grid-template-columns:48px 1fr}}
-@media (max-width:560px){.t-wrap{padding:0 18px}.t-nav{padding:14px 18px}.t-section{padding-top:64px}.t-work-body{grid-template-columns:0 1fr}.t-statement{text-indent:0}.t-foot{padding:18px}}
+@media (prefers-reduced-motion:reduce){.t-marquee-track,.t-band-track,.t-ring,.t-live{animation:none}}
+@media (max-width:900px){.t-links{display:none}.t-pill{margin-left:auto}.t-about,.t-exp-row{grid-template-columns:1fr;gap:10px}.t-hero-meta{grid-template-columns:auto 1fr;gap:22px 24px}.t-hero-side{grid-column:1 / -1}.t-scroll{display:none}.t-sticker{width:132px;height:132px}.t-face{inset:20px;width:92px;height:92px}.t-ring text{font-size:12.5px}.t-work-row summary{grid-template-columns:36px 1fr 28px;gap:12px}.t-work-meta{display:none}.t-work-body{grid-template-columns:48px 1fr}}
+@media (max-width:560px){.t-hero-meta{grid-template-columns:1fr}.t-sticker{width:150px;height:150px}.t-face{inset:22px;width:106px;height:106px}.t-facts{gap:22px}.t-facts dd{font-size:28px}.t-wrap{padding:0 18px}.t-nav{padding:14px 18px}.t-section{padding-top:64px}.t-work-body{grid-template-columns:0 1fr}.t-statement{text-indent:0}.t-foot{padding:18px}}
 `;

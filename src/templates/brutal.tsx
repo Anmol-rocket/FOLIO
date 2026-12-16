@@ -12,6 +12,10 @@ import {
   navItems,
   telHref,
   visibility,
+  Avatar,
+  highlights,
+  keyFacts,
+  statusLine,
   type TemplateProps,
 } from "./shared";
 
@@ -19,8 +23,11 @@ import {
  * BRUTAL — neo-brutalist: thick borders, hard offset shadows, flat colour,
  * sticker labels and buttons that physically "press" when clicked.
  */
-export function BrutalTemplate({ profile: p, settings }: TemplateProps) {
+export function BrutalTemplate({ profile: p, settings, avatar }: TemplateProps) {
   const v = visibility(p, settings);
+  const h = highlights(p);
+  const status = statusLine(h);
+  const facts = keyFacts(p, v, 3, h);
   const nav = navItems(v);
   const skills = allSkills(p);
   const ticker = skills.length >= 4 ? skills.slice(0, 14) : [];
@@ -48,7 +55,7 @@ export function BrutalTemplate({ profile: p, settings }: TemplateProps) {
       )}
 
       <main id="top" className="r-wrap">
-        <section className="r-hero">
+        <section className={`r-hero${avatar ? " r-hero-split" : ""}`}>
           <div className="r-card r-hero-card rise">
             {p.contact.location && <span className="r-tag r-tag-float">{p.contact.location}</span>}
             <h1 className="r-name">{p.name || "Hello!"}</h1>
@@ -59,7 +66,24 @@ export function BrutalTemplate({ profile: p, settings }: TemplateProps) {
                 <a key={l.url} className="r-btn" href={l.url} {...ext}><LinkIcon kind={l.kind} size={18} /> {l.label}</a>
               ))}
             </div>
+            {facts.length > 0 && (
+              <dl className="r-facts">
+                {facts.map((f, i) => (
+                  <div key={f.label} className={`r-fact r-fact-${i}`}><dd>{f.value}</dd><dt>{f.label}</dt></div>
+                ))}
+              </dl>
+            )}
           </div>
+          {avatar && (
+            <figure className={`r-card r-portrait r-portrait-${avatar.shape} rise rise-2`}>
+              <Avatar a={avatar} className="r-portrait-img" />
+              {status && (
+                <figcaption className="r-tag r-portrait-tag">
+                  {status.lead === "Studying at" ? "Student" : status.lead} @ {status.company || status.role}
+                </figcaption>
+              )}
+            </figure>
+          )}
         </section>
 
         {v.about && (
@@ -219,6 +243,20 @@ body{background:var(--paper);color:var(--ink);font-family:var(--mono);font-size:
 .r-ticker-set{display:inline-flex;gap:28px;padding:10px 14px}
 @keyframes ticker{to{transform:translateX(-50%)}}
 .r-hero{padding:56px 0 24px}
+.r-hero-split{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;align-items:stretch}
+.r-hero-split .r-name{font-size:clamp(44px,6.4vw,96px)}
+.r-card.r-portrait{margin:0;padding:16px;overflow:visible;display:grid;grid-template-columns:minmax(0,1fr);min-width:0;min-height:360px}
+.r-portrait-img{width:100%;height:100%;border-radius:8px;border:2px solid var(--ink);object-fit:cover;object-position:50% 22%;transition:transform .2s}
+.r-portrait-cutout .r-portrait-img,.r-portrait-ink .r-portrait-img{object-fit:contain;object-position:50% 100%;padding:28px 14px 0}
+.r-portrait-circle{place-items:center}.r-portrait-circle .r-portrait-img{width:78%;height:auto;aspect-ratio:1;border-radius:50%;border:var(--b)}
+.r-portrait-tag{position:absolute;left:-14px;bottom:22px;transform:rotate(-4deg);background:var(--accent);font-size:13px;padding:6px 14px;box-shadow:3px 3px 0 var(--ink);max-width:calc(100% + 8px);overflow:hidden;text-overflow:ellipsis}
+.r-portrait:hover{transform:translate(-3px,-3px);box-shadow:9px 9px 0 var(--ink)}
+.r-portrait{transition:transform .15s,box-shadow .15s}
+.r-facts{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0 0}
+.r-fact{display:flex;align-items:baseline;gap:8px;border:var(--b);border-radius:10px;padding:8px 14px;background:var(--card)}
+.r-fact dd{margin:0;font-family:var(--display);font-weight:900;font-stretch:125%;font-size:26px;line-height:1}
+.r-fact dt{font-size:12px;font-weight:700;text-transform:uppercase}
+.r-fact-0{background:var(--accent)}
 .r-card{background:var(--card);border:var(--b);border-radius:14px;box-shadow:var(--sh);padding:28px;position:relative}
 .r-hover{transition:transform .15s ease,box-shadow .15s ease}
 .r-hover:hover{transform:translate(-3px,-3px);box-shadow:9px 9px 0 var(--ink)}
@@ -269,5 +307,6 @@ body{background:var(--paper);color:var(--ink);font-family:var(--mono);font-size:
 .r-foot{display:flex;justify-content:space-between;gap:12px;max-width:1120px;margin:0 auto;padding:40px 24px;font-size:12px;font-weight:700;text-transform:uppercase}
 ${motionCss(".r-section .r-card,.r-h2")}
 @media (prefers-reduced-motion:reduce){.r-ticker-track{animation:none}}
+@media (max-width:900px){.r-hero-split{grid-template-columns:minmax(0,1fr)}.r-card.r-portrait{min-height:0;aspect-ratio:4/3;max-width:420px}.r-portrait-tag{left:-8px}}
 @media (max-width:760px){.r-links{display:none}.r-grid{grid-template-columns:1fr}.r-hero-card{padding:40px 22px 26px}.r-card{padding:22px;box-shadow:4px 4px 0 var(--ink)}.r-contact{padding:32px 22px}.r-tags{justify-content:flex-start}.r-btn{word-break:break-all}}
 `;

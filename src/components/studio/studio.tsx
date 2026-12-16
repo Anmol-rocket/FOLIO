@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { downloadJson, downloadWebsite } from "@/lib/export";
 import { renderPortfolioHtml } from "@/lib/render";
+import type { AvatarId } from "@/lib/avatars";
 import { loadDoc, saveDoc, type StoredDoc } from "@/lib/store";
 import type { Profile, SectionKey, TemplateId } from "@/lib/types";
 import { TEMPLATES, getTemplate } from "@/templates";
@@ -76,6 +77,14 @@ export function Studio() {
   const setTemplate = (id: TemplateId) =>
     setDoc((d) => (d ? { ...d, settings: { ...d.settings, template: id, accent: getTemplate(id).accents[0] } } : d));
   const setAccent = (accent: string) => setDoc((d) => (d ? { ...d, settings: { ...d.settings, accent } } : d));
+  const setAvatar = (avatar: AvatarId | "none" | undefined) =>
+    setDoc((d) => {
+      if (!d) return d;
+      const settings = { ...d.settings };
+      if (avatar === undefined) delete settings.avatar;
+      else settings.avatar = avatar;
+      return { ...d, settings };
+    });
   const toggleSection = (key: SectionKey) =>
     setDoc((d) => {
       if (!d) return d;
@@ -91,7 +100,7 @@ export function Studio() {
   const deferred = useDeferredValue(doc);
   // Absolute font URLs: the preview document lives at a blob: URL, where "/fonts/…" can't resolve.
   const html = useMemo(
-    () => (deferred ? renderPortfolioHtml(deferred.profile, deferred.settings, { fontBase: `${window.location.origin}/fonts/` }) : ""),
+    () => (deferred ? renderPortfolioHtml(deferred.profile, deferred.settings, { fontBase: `${window.location.origin}/fonts/`, assetBase: `${window.location.origin}/avatars/` }) : ""),
     [deferred],
   );
 
@@ -202,7 +211,7 @@ export function Studio() {
             ))}
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto pb-24 lg:pb-6">
-            {tab === "design" && <DesignPanel settings={doc.settings} onTemplate={setTemplate} onAccent={setAccent} />}
+            {tab === "design" && <DesignPanel settings={doc.settings} onTemplate={setTemplate} onAccent={setAccent} onAvatar={setAvatar} />}
             {tab === "content" && (
               <ContentPanel profile={doc.profile} hidden={doc.settings.hidden} edit={edit} toggleSection={toggleSection} onReset={reset} />
             )}

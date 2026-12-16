@@ -1,5 +1,6 @@
 "use client";
 
+import { resolveAvatar } from "@/lib/avatars";
 import { useEffect, useRef, useState } from "react";
 import { cleanProfile } from "@/lib/render";
 import { decodeShare } from "@/lib/share";
@@ -79,7 +80,11 @@ export function SharedPortfolio() {
     <>
       <title>{state.profile.name ? `${state.profile.name} — Portfolio` : "Portfolio"}</title>
       <style dangerouslySetInnerHTML={{ __html: fontFaceCss(tpl.fonts, (f) => `/fonts/${f}`) + tpl.css(state.settings.accent) }} />
-      <Template profile={state.profile} settings={state.settings} />
+      <Template
+        profile={state.profile}
+        settings={state.settings}
+        avatar={resolveAvatar(state.settings.avatar, tpl.avatar, state.profile.name, (f) => `/avatars/${f}`)}
+      />
     </>
   );
 }

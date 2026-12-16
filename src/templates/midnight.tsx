@@ -12,6 +12,9 @@ import {
   navItems,
   telHref,
   visibility,
+  Avatar,
+  highlights,
+  statusLine,
   type TemplateProps,
 } from "./shared";
 
@@ -19,8 +22,10 @@ import {
  * MIDNIGHT — a dark, developer-first portfolio with a terminal-flavoured hero,
  * numbered sections, a glowing timeline and mono accents.
  */
-export function MidnightTemplate({ profile: p, settings }: TemplateProps) {
+export function MidnightTemplate({ profile: p, settings, avatar }: TemplateProps) {
   const v = visibility(p, settings);
+  const h = highlights(p);
+  const status = statusLine(h);
   const nav = navItems(v);
   const handle = (firstName(p.name) || "me").toLowerCase();
   let n = 0;
@@ -44,17 +49,55 @@ export function MidnightTemplate({ profile: p, settings }: TemplateProps) {
       </header>
 
       <main id="top" className="m-wrap">
-        <section className="m-hero">
-          <p className="m-prompt rise"><span className="m-accent">❯</span> whoami</p>
-          <h1 className="m-name rise rise-2">{p.name || "Hello, world."}</h1>
-          {p.headline && <p className="m-headline rise rise-3">{p.headline}</p>}
-          <div className="m-actions rise rise-4">
-            {p.contact.email && <a className="m-btn m-btn-solid" href={`mailto:${p.contact.email}`}><Icon.mail size={16} /> Say hello</a>}
-            {p.links.slice(0, 3).map((l) => (
-              <a key={l.url} className="m-btn" href={l.url} {...ext}><LinkIcon kind={l.kind} size={16} /> {l.label}</a>
-            ))}
+        <section className={`m-hero${avatar ? " m-hero-split" : ""}`}>
+          <div className="m-hero-copy">
+            <p className="m-prompt rise"><span className="m-accent">❯</span> whoami</p>
+            <h1 className="m-name rise rise-2">{p.name || "Hello, world."}</h1>
+            {p.headline && <p className="m-headline rise rise-3">{p.headline}</p>}
+            <div className="m-actions rise rise-4">
+              {p.contact.email && <a className="m-btn m-btn-solid" href={`mailto:${p.contact.email}`}><Icon.mail size={16} /> Say hello</a>}
+              {p.links.slice(0, 3).map((l) => (
+                <a key={l.url} className="m-btn" href={l.url} {...ext}><LinkIcon kind={l.kind} size={16} /> {l.label}</a>
+              ))}
+            </div>
+            {p.contact.location && <p className="m-loc rise rise-4"><Icon.pin size={14} /> {p.contact.location}</p>}
           </div>
-          {p.contact.location && <p className="m-loc rise rise-4"><Icon.pin size={14} /> {p.contact.location}</p>}
+          {avatar && (
+            <figure className="m-window rise rise-3">
+              <div className="m-window-bar" aria-hidden="true">
+                <i /><i /><i />
+                <span>~/{handle}/portrait.webp</span>
+              </div>
+              <div className={`m-window-art m-art-${avatar.shape}`}>
+                <Avatar a={avatar} className="m-window-img" />
+              </div>
+              <figcaption className="m-json">
+                <span className="m-j-p">{"{"}</span>
+                {status && (
+                  <span className="m-j-row">
+                    <span className="m-j-k">&quot;{h.now ? "now" : status.lead.toLowerCase()}&quot;</span>: <span className="m-j-s">&quot;{[status.role, status.company].filter(Boolean).join(" @ ")}&quot;</span>,
+                  </span>
+                )}
+                {h.topSkills.length > 0 && (
+                  <span className="m-j-row">
+                    <span className="m-j-k">&quot;stack&quot;</span>: [{h.topSkills.slice(0, 3).map((x, i) => <span key={x}>{i > 0 && ", "}<span className="m-j-s">&quot;{x}&quot;</span></span>)}],
+                  </span>
+                )}
+                {h.projects > 0 && (
+                  <span className="m-j-row">
+                    <span className="m-j-k">&quot;shipped&quot;</span>: <span className="m-j-n">{h.projects}</span>
+                    {(h.years || h.internships) ? "," : ""}
+                  </span>
+                )}
+                {h.years ? (
+                  <span className="m-j-row"><span className="m-j-k">&quot;years&quot;</span>: <span className="m-j-n">{h.years}</span></span>
+                ) : h.internships ? (
+                  <span className="m-j-row"><span className="m-j-k">&quot;internships&quot;</span>: <span className="m-j-n">{h.internships}</span></span>
+                ) : null}
+                <span className="m-j-p">{"}"}</span>
+              </figcaption>
+            </figure>
+          )}
         </section>
 
         {v.about && (
@@ -216,6 +259,26 @@ body{background:var(--bg);color:var(--text);font-family:"Inter",system-ui,sans-s
 .m-links a:hover{color:var(--text)}
 .m-links span{color:var(--accent);margin-right:4px}
 .m-hero{padding:120px 0 80px;max-width:860px}
+.m-hero-split .m-name{font-size:clamp(44px,6.2vw,84px)}
+.m-hero-split{max-width:none;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:56px;align-items:center;padding-top:96px}
+.m-window{margin:0;border:1px solid var(--line);border-radius:18px;background:var(--panel);overflow:hidden;box-shadow:0 40px 90px -40px color-mix(in srgb,var(--accent) 55%,transparent),0 0 0 1px rgba(255,255,255,.02) inset;transition:transform .5s cubic-bezier(.2,.7,.2,1),border-color .3s}
+.m-window:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
+.m-window-bar{display:flex;align-items:center;gap:7px;padding:11px 14px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12px;color:var(--dim)}
+.m-window-bar i{width:10px;height:10px;border-radius:50%;background:#2a2d38}
+.m-window-bar i:first-child{background:color-mix(in srgb,var(--accent) 80%,#fff)}
+.m-window-bar span{margin-left:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-window-art{aspect-ratio:4/3;overflow:hidden;position:relative}
+.m-window-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,var(--panel));pointer-events:none}
+.m-window-img{width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.m-art-circle,.m-art-cutout,.m-art-ink{display:grid;place-items:center;background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 30%,transparent),transparent)}
+.m-art-circle .m-window-img{width:62%;height:auto;aspect-ratio:1;border-radius:50%}
+.m-art-cutout .m-window-img,.m-art-ink .m-window-img{object-fit:contain;object-position:50% 100%;padding:24px 24px 0}
+.m-art-ink .m-window-img{filter:invert(1)}
+.m-json{display:grid;gap:2px;padding:4px 22px 20px;font-family:var(--mono);font-size:13px;line-height:1.6;color:var(--dim);margin-top:-28px;position:relative}
+.m-j-row{padding-left:18px;overflow-wrap:anywhere}
+.m-j-k{color:color-mix(in srgb,var(--accent) 75%,#fff)}
+.m-j-s{color:#d7dcea}
+.m-j-n{color:#fbbf24}
 .m-prompt{font-family:var(--mono);color:var(--dim);font-size:15px;margin-bottom:18px}
 .m-accent{color:var(--accent)}
 .m-name{font-size:clamp(44px,8vw,92px);line-height:1;font-weight:800;letter-spacing:-.04em;background:linear-gradient(180deg,#fff 30%,color-mix(in srgb,var(--accent) 55%,#fff));-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:6px}
@@ -272,6 +335,7 @@ body{background:var(--bg);color:var(--text);font-family:"Inter",system-ui,sans-s
 .m-term-links a:hover{color:var(--accent)}
 .m-term-links span{color:var(--accent);min-width:90px}
 .m-footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:56px;padding-bottom:40px;font-family:var(--mono);font-size:12.5px;color:var(--dim)}
+@media (max-width:980px){.m-hero-split{grid-template-columns:1fr;gap:40px}.m-window{max-width:460px}}
 @media (max-width:860px){.m-links{display:none}.m-hero{padding:72px 0 48px}.m-grid{grid-template-columns:1fr}.m-timeline::before{left:5px}.m-tl-item{grid-template-columns:1fr;gap:8px;padding-left:28px}.m-tl-item::before{left:0;top:4px}.m-tl-date{text-align:left;padding-top:0}.m-skill-row{grid-template-columns:1fr;gap:8px}.m-term-body{padding:24px}.m-term-links a{flex-direction:column;gap:0}}
 @media (max-width:480px){.m-wrap{padding:0 18px}.m-h2::after{display:none}}
 .m-tag{transition:border-color .2s,color .2s}.m-tag:hover{border-color:var(--accent);color:var(--accent)}

@@ -31,12 +31,37 @@ describe("portfolio templates", () => {
         expect(html).not.toContain("undefined");
       });
 
+      it("shows its default illustrated portrait, a chosen one, or none", () => {
+        const def = renderPortfolioHtml(full, { template: t.id, accent: t.accents[0], hidden: [] });
+        expect(def).toContain(`/avatars/${t.avatar}.webp`);
+        expect(def).toMatch(/<img[^>]+alt="Illustrated portrait of [^"]+"[^>]+width="\d+"[^>]+height="\d+"/);
+        const chosen = renderPortfolioHtml(full, { template: t.id, accent: t.accents[0], hidden: [], avatar: "earbuds" });
+        expect(chosen).toContain("/avatars/earbuds.webp");
+        const none = renderPortfolioHtml(full, { template: t.id, accent: t.accents[0], hidden: [], avatar: "none" });
+        expect(none).not.toContain("/avatars/");
+      });
+
+      it("inlines the portrait as a data URI for the exported website", () => {
+        const html = renderPortfolioHtml(full, { template: t.id, accent: t.accents[0], hidden: [] }, { inlineAssets: { [`${t.avatar}.webp`]: "data:image/webp;base64,AAAA" } });
+        expect(html).toContain('src="data:image/webp;base64,AAAA"');
+        expect(html).not.toContain("/avatars/");
+      });
+
       it("respects hidden sections", () => {
         const html = renderPortfolioHtml(full, { template: t.id, accent: t.accents[0], hidden: ["projects"] });
         expect(html).not.toContain(full.projects[0].bullets[0]);
       });
     });
   }
+});
+
+describe("share links keep the portrait choice", () => {
+  it("round-trips avatar and rejects unknown ids", () => {
+    expect(decodeShare(encodeShare(full, { template: "canvas", accent: "#0064e0", hidden: [], avatar: "lookup" }))?.settings.avatar).toBe("lookup");
+    expect(decodeShare(encodeShare(full, { template: "canvas", accent: "#0064e0", hidden: [], avatar: "none" }))?.settings.avatar).toBe("none");
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    expect(decodeShare(encodeShare(full, { template: "canvas", accent: "#0064e0", hidden: [], avatar: "evil" as any }))?.settings.avatar).toBeUndefined();
+  });
 });
 
 describe("share links", () => {

@@ -10,9 +10,13 @@ import {
   ext,
   initials,
   navItems,
-  stats,
+
   telHref,
   visibility,
+  Avatar,
+  highlights,
+  keyFacts,
+  statusLine,
   type TemplateProps,
 } from "./shared";
 
@@ -20,10 +24,12 @@ import {
  * CANVAS — a confident product-merchandising look: stark white canvas,
  * 32px rounded showcase cards, pill buttons and a dual-CTA hero.
  */
-export function CanvasTemplate({ profile: p, settings }: TemplateProps) {
+export function CanvasTemplate({ profile: p, settings, avatar }: TemplateProps) {
   const v = visibility(p, settings);
   const nav = navItems(v);
-  const nums = stats(p, v);
+  const h = highlights(p);
+  const status = statusLine(h);
+  const nums = keyFacts(p, v, 3, h);
   const primaryLink = p.links[0];
 
   return (
@@ -70,12 +76,24 @@ export function CanvasTemplate({ profile: p, settings }: TemplateProps) {
                 ) : null}
               </div>
             </div>
-            <div className="c-hero-art" aria-hidden="true">
-              <div className="c-orb">{initials(p.name)}</div>
-              {primaryLink && (
-                <div className="c-float c-float-a"><LinkIcon kind={primaryLink.kind} size={16} /> {primaryLink.label}</div>
+            <div className="c-hero-art">
+              {avatar ? (
+                <figure className={`c-portrait c-portrait-${avatar.shape}`}>
+                  <Avatar a={avatar} className="c-portrait-img" />
+                </figure>
+              ) : (
+                <div className="c-orb" aria-hidden="true">{initials(p.name)}</div>
               )}
-              {p.skills[0]?.items[0] && <div className="c-float c-float-b">{p.skills[0].items.slice(0, 2).join(" · ")}</div>}
+              {status && (
+                <p className="c-float c-float-a">
+                  {h.now && <span className="c-live" aria-hidden="true" />}
+                  <span><small>{status.lead}</small>{[status.role, status.company].filter(Boolean).join(" · ")}</span>
+                </p>
+              )}
+              {h.topSkills.length > 0 && <p className="c-float c-float-b">{h.topSkills.slice(0, 3).join(" · ")}</p>}
+              {primaryLink && !status && (
+                <p className="c-float c-float-a"><LinkIcon kind={primaryLink.kind} size={16} /> {primaryLink.label}</p>
+              )}
             </div>
           </div>
           {nums.length > 0 && (
@@ -294,10 +312,19 @@ body{background:var(--canvas);color:var(--ink);font-family:"Montserrat",Helvetic
 .c-display-sm{font-size:48px;color:#fff}
 .c-subtitle{font-size:22px;line-height:1.4;color:var(--charcoal);margin-top:16px;max-width:560px}
 .c-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px}
-.c-hero-art{position:relative;height:320px;display:grid;place-items:center}
+.c-hero-art{position:relative;min-height:320px;display:grid;place-items:center}
+.c-portrait{margin:0;width:min(100%,380px);aspect-ratio:1;border-radius:32px;overflow:hidden;box-shadow:0 40px 80px -30px rgba(10,19,23,.45);transform:rotate(0deg)}
+.c-portrait-img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.c-portrait:hover .c-portrait-img{transform:scale(1.04)}
+.c-portrait-circle{border-radius:50%;box-shadow:0 30px 70px -25px color-mix(in srgb,var(--accent) 55%,transparent)}
+.c-portrait-cutout,.c-portrait-ink{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 18%,#fff),#fff)}
+.c-portrait-cutout .c-portrait-img,.c-portrait-ink .c-portrait-img{object-fit:contain;object-position:50% 100%;padding:24px 16px 0}
+.c-portrait-frame .c-portrait-img{object-position:50% 20%}
+.c-live{width:9px;height:9px;border-radius:50%;background:#31a24c;flex:none;box-shadow:0 0 0 4px rgba(49,162,76,.18)}
+.c-float small{display:block;font-size:11px;font-weight:700;color:var(--steel);letter-spacing:.02em}
 .c-orb{width:240px;height:240px;border-radius:50%;background:conic-gradient(from 200deg,var(--accent),#0a1317 55%,var(--accent));display:grid;place-items:center;color:#fff;font-size:72px;font-weight:700;letter-spacing:-2px;box-shadow:0 30px 80px -20px color-mix(in srgb,var(--accent) 60%,transparent)}
-.c-float{position:absolute;background:#fff;border:1px solid var(--hair-soft);border-radius:100px;padding:10px 16px;font-size:13px;font-weight:700;display:flex;gap:8px;align-items:center;box-shadow:rgba(20,22,26,.18) 0 6px 24px}
-.c-float-a{top:24px;left:0}.c-float-b{bottom:28px;right:0}
+.c-float{position:absolute;margin:0;background:#fff;border:1px solid var(--hair-soft);border-radius:18px;padding:10px 16px;font-size:13px;font-weight:700;line-height:1.3;display:flex;gap:10px;align-items:center;max-width:280px;box-shadow:rgba(20,22,26,.18) 0 6px 24px}
+.c-float-a{bottom:36px;left:-28px}.c-float-b{top:28px;right:-18px;border-radius:100px}
 .c-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
 .c-stat{border:1px solid var(--hair-soft);border-radius:24px;padding:24px 28px;display:flex;align-items:baseline;gap:10px}
 .c-stat strong{font-size:40px;font-weight:600;letter-spacing:-1px;color:var(--ink-deep)}
@@ -344,7 +371,7 @@ body{background:var(--canvas);color:var(--ink);font-family:"Montserrat",Helvetic
 .c-contact{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
 .c-footer{margin-top:80px;border-top:1px solid var(--hair-soft);padding:32px 0;color:var(--steel);font-size:14px}
 .c-footer-in{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-@media (max-width:1023px){.c-hero{grid-template-columns:1fr;padding:56px 40px}.c-hero-art{display:none}.c-promo{grid-template-columns:1fr}.c-contact{justify-content:flex-start}.c-split{grid-template-columns:1fr;gap:0}}
+@media (max-width:1023px){.c-hero{grid-template-columns:1fr;padding:56px 40px}.c-hero-art{min-height:0;justify-items:start}.c-portrait{width:min(100%,260px);border-radius:28px}.c-portrait-circle{border-radius:50%}.c-float{position:static;margin-top:12px}.c-float-b{display:none}.c-promo{grid-template-columns:1fr}.c-contact{justify-content:flex-start}.c-split{grid-template-columns:1fr;gap:0}}
 @media (max-width:767px){.c-wrap{padding:0 16px}.c-tabs{display:none}.c-nav-in .c-btn{margin-left:auto}.c-hero{border-radius:32px;padding:40px 24px;margin-top:16px}.c-display{font-size:40px;letter-spacing:-1px}.c-display-sm{font-size:36px}.c-subtitle{font-size:18px}.c-stats{grid-template-columns:1fr 1fr 1fr;gap:8px}.c-stat{flex-direction:column;gap:0;padding:16px;border-radius:20px}.c-stat strong{font-size:28px}.c-section{padding-top:56px}.c-h2{font-size:28px}.c-card{padding:24px;border-radius:24px}.c-project{padding:0}.c-project-body{padding:24px}.c-grid2{grid-template-columns:1fr}.c-skill-grid{grid-template-columns:1fr}.c-promo{padding:40px 24px}.c-prose p{font-size:17px}.c-btn{white-space:normal}}
 @media (max-width:479px){.c-display{font-size:34px}.c-brand>span:last-child{display:none}}
 .c-card,.c-soft,.c-stat{transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s,border-color .25s}
@@ -352,8 +379,8 @@ body{background:var(--canvas);color:var(--ink);font-family:"Montserrat",Helvetic
 .c-project-art b{transition:transform .6s cubic-bezier(.2,.7,.2,1)}
 .c-project:hover .c-project-art b{transform:translate(-10px,-8px) rotate(-4deg)}
 .c-pill{transition:background .2s,color .2s,border-color .2s}.c-pill:hover{background:var(--ink-deep);color:#fff;border-color:var(--ink-deep)}
-.c-orb{animation:orb-float 7s ease-in-out infinite}
+.c-orb,.c-float-b{animation:orb-float 7s ease-in-out infinite}
 @keyframes orb-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
-@media (prefers-reduced-motion:reduce){.c-orb{animation:none}}
+@media (prefers-reduced-motion:reduce){.c-orb,.c-float-b{animation:none}}
 ${motionCss(".c-h2,.c-split,.c-card,.c-soft,.c-promo,.c-stat")}
 `;

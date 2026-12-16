@@ -10,6 +10,9 @@ import {
   navItems,
   telHref,
   visibility,
+  Avatar,
+  highlights,
+  statusLine,
   type TemplateProps,
 } from "./shared";
 
@@ -17,8 +20,10 @@ import {
  * EDITORIAL — a print-magazine portfolio: warm paper, a towering serif
  * masthead, a sticky index column and hairline-ruled entries.
  */
-export function EditorialTemplate({ profile: p, settings }: TemplateProps) {
+export function EditorialTemplate({ profile: p, settings, avatar }: TemplateProps) {
   const v = visibility(p, settings);
+  const h = highlights(p);
+  const status = statusLine(h);
   const nav = navItems(v);
   const paragraphs = aboutParagraphs(p.about);
 
@@ -36,15 +41,45 @@ export function EditorialTemplate({ profile: p, settings }: TemplateProps) {
       </header>
 
       <main id="top" className="e-wrap">
-        <section className="e-mast">
-          <h1 className="e-name rise">{p.name || "Portfolio"}</h1>
-          <div className="e-mast-row rise rise-2">
-            {p.headline && <p className="e-headline">{p.headline}</p>}
-            <div className="e-mast-links">
-              {p.contact.email && <a href={`mailto:${p.contact.email}`}>{p.contact.email}</a>}
-              {p.links.slice(0, 3).map((l) => <a key={l.url} href={l.url} {...ext}>{l.label}</a>)}
+        <section className={`e-mast${avatar ? " e-mast-cover" : ""}`}>
+          <div className="e-mast-text">
+            <h1 className="e-name rise">{p.name || "Portfolio"}</h1>
+            <div className="e-mast-row rise rise-2">
+              {p.headline && <p className="e-headline">{p.headline}</p>}
+              <div className="e-mast-links">
+                {p.contact.email && <a href={`mailto:${p.contact.email}`}>{p.contact.email}</a>}
+                {p.links.slice(0, 3).map((l) => <a key={l.url} href={l.url} {...ext}>{l.label}</a>)}
+              </div>
             </div>
+            {(status || h.degree || h.score) && (
+              <dl className="e-brief rise rise-3">
+                {status && (
+                  <div>
+                    <dt>{status.lead === "Studying at" ? "Now" : status.lead}</dt>
+                    <dd>{status.role && <>{status.role}, </>}<i>{status.company}</i></dd>
+                  </div>
+                )}
+                {h.degree && (h.degree.title || h.degree.school) && (
+                  <div>
+                    <dt>Studied</dt>
+                    <dd>{h.degree.title}{h.degree.title && h.degree.school ? ", " : ""}<i>{h.degree.school}</i>{h.degree.year && <> &rsquo;{h.degree.year.slice(2)}</>}</dd>
+                  </div>
+                )}
+                {(h.projects > 0 || h.score || h.years) && (
+                  <div>
+                    <dt>In numbers</dt>
+                    <dd>{[h.years ? `${h.years}+ yrs experience` : "", h.projects ? `${h.projects} project${h.projects === 1 ? "" : "s"}` : "", h.internships ? `${h.internships} internship${h.internships === 1 ? "" : "s"}` : "", h.score ? `${h.score.label} ${h.score.value}` : ""].filter(Boolean).join(" · ")}</dd>
+                  </div>
+                )}
+              </dl>
+            )}
           </div>
+          {avatar && (
+            <figure className={`e-cover e-cover--${avatar.shape} rise rise-2`}>
+              <div className="e-cover-frame"><Avatar a={avatar} className="e-cover-img" /></div>
+              <figcaption><b>Fig. 1</b> {p.name ? `${p.name}, drawn` : "Portrait"}{p.contact.location ? ` — ${p.contact.location}` : ""}.</figcaption>
+            </figure>
+          )}
         </section>
 
         {v.about && (
@@ -204,6 +239,24 @@ body{background:var(--paper);color:var(--ink);font-family:"Inter",system-ui,sans
 .e-topnav a{text-decoration:none;white-space:nowrap}
 .e-topnav a:hover{color:var(--accent)}
 .e-mast{padding:72px 0 40px;border-bottom:3px double var(--ink)}
+.e-mast-cover{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:56px;align-items:end}
+.e-mast-cover .e-name{font-size:clamp(56px,9vw,132px)}
+.e-brief{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:40px 0 0;border-top:1px solid var(--ink)}
+.e-brief div{padding:14px 18px 0 0}
+.e-brief div+div{padding-left:18px;border-left:1px solid var(--rule)}
+.e-brief dt{font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--mute)}
+.e-brief dd{margin:6px 0 0;font-family:var(--serif);font-size:18px;line-height:1.35}
+.e-brief i{font-style:italic}
+.e-cover{margin:0}
+.e-cover-frame{aspect-ratio:480/690;overflow:hidden;background:var(--paper-2,#efe7d6);box-shadow:0 1px 0 var(--ink),0 24px 50px -30px rgba(29,27,22,.5)}
+.e-cover-img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.e-cover:hover .e-cover-img{transform:scale(1.03)}
+.e-cover--circle .e-cover-frame,.e-cover--cutout .e-cover-frame,.e-cover--ink .e-cover-frame{display:grid;place-items:end center;background:color-mix(in srgb,var(--accent) 12%,var(--paper))}
+.e-cover--circle .e-cover-img{width:84%;height:auto;aspect-ratio:1;border-radius:50%;place-self:center}
+.e-cover--cutout .e-cover-img,.e-cover--ink .e-cover-img{object-fit:contain;object-position:50% 100%;padding:28px 18px 0}
+.e-cover--ink .e-cover-img{mix-blend-mode:multiply}
+.e-cover figcaption{font-size:12.5px;color:var(--mute);margin-top:10px;line-height:1.45;font-style:italic;font-family:var(--serif)}
+.e-cover figcaption b{font-style:normal;font-family:var(--sans,inherit);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink);margin-right:6px}
 .e-name{font-family:var(--serif);font-weight:400;font-size:clamp(56px,11vw,148px);line-height:.92;letter-spacing:-.035em;font-variation-settings:"opsz" 144,"SOFT" 50}
 .e-mast-row{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-top:28px}
 .e-headline{font-family:var(--serif);font-style:italic;font-size:clamp(22px,3vw,32px);color:var(--accent);max-width:640px;line-height:1.25}
@@ -247,8 +300,8 @@ body{background:var(--paper);color:var(--ink);font-family:"Inter",system-ui,sans
 .e-contact-links{display:flex;justify-content:center;flex-wrap:wrap;gap:10px 28px;margin-top:32px;font-size:15px}
 .e-contact-links a{display:inline-flex;align-items:center;gap:6px;text-decoration:none;border-bottom:1px solid var(--rule)}
 .e-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--ink);padding-top:18px;padding-bottom:28px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-@media (max-width:900px){.e-row{grid-template-columns:1fr;gap:18px}.e-label{position:static}.e-projects{grid-template-columns:1fr}.e-dl div{grid-template-columns:1fr;gap:4px}}
-@media (max-width:640px){.e-wrap{padding:0 20px}.e-topnav{display:none}.e-hide-sm{display:none}.e-entry{grid-template-columns:1fr;gap:4px}.e-mast{padding:44px 0 28px}.e-h3{font-size:22px}.e-ptitle{font-size:28px}.e-index li{flex-direction:column;gap:2px}}
+@media (max-width:900px){.e-mast-cover{grid-template-columns:minmax(0,1fr) 200px;gap:28px}.e-brief{grid-template-columns:1fr}.e-brief div+div{border-left:0;padding-left:0;border-top:1px solid var(--rule)}.e-brief div{padding:12px 0}.e-row{grid-template-columns:1fr;gap:18px}.e-label{position:static}.e-projects{grid-template-columns:1fr}.e-dl div{grid-template-columns:1fr;gap:4px}}
+@media (max-width:640px){.e-mast-cover{grid-template-columns:1fr}.e-cover{width:62%;grid-row:1}.e-wrap{padding:0 20px}.e-topnav{display:none}.e-hide-sm{display:none}.e-entry{grid-template-columns:1fr;gap:4px}.e-mast{padding:44px 0 28px}.e-h3{font-size:22px}.e-ptitle{font-size:28px}.e-index li{flex-direction:column;gap:2px}}
 .e-ptitle a,.e-mast-links a,.e-contact-links a{background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .35s ease,color .2s}
 .e-ptitle a:hover,.e-mast-links a:hover,.e-contact-links a:hover{background-size:100% 1px}
 .e-index li{transition:padding-left .3s ease}.e-index li:hover{padding-left:10px}

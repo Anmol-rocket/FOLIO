@@ -8,6 +8,7 @@ import path from "node:path";
 import { processResume } from "../src/lib/pipeline";
 import { renderPortfolioHtml } from "../src/lib/render";
 import { TEMPLATES } from "../src/templates";
+import { AVATARS } from "../src/lib/avatars";
 
 const root = process.cwd();
 const out = path.join(root, "docs", "examples");
@@ -21,7 +22,9 @@ for (const t of TEMPLATES) {
   const inlineFonts = Object.fromEntries(
     t.fonts.map((f) => [f.file, `data:font/woff2;base64,${readFileSync(path.join(root, "public/fonts", f.file)).toString("base64")}`]),
   );
-  const html = renderPortfolioHtml(profile, { template: t.id, accent: t.accents[0], hidden: [] }, { inlineFonts });
+  const av = AVATARS.find((a) => a.id === t.avatar)!;
+  const inlineAssets = { [av.file]: `data:image/webp;base64,${readFileSync(path.join(root, "public/avatars", av.file)).toString("base64")}` };
+  const html = renderPortfolioHtml(profile, { template: t.id, accent: t.accents[0], hidden: [] }, { inlineFonts, inlineAssets });
   writeFileSync(path.join(out, `${t.id}.html`), html);
   console.log(`docs/examples/${t.id}.html  ${(html.length / 1024).toFixed(0)} KB`);
 }

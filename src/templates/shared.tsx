@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { LinkKind, PortfolioSettings, Profile, SectionKey } from "@/lib/types";
+import type { ResolvedAvatar } from "@/lib/avatars";
 
 /**
  * Helpers shared by every portfolio template. Templates are pure, JS-free
@@ -9,6 +10,24 @@ import type { LinkKind, PortfolioSettings, Profile, SectionKey } from "@/lib/typ
 export interface TemplateProps {
   profile: Profile;
   settings: PortfolioSettings;
+  /** Hero illustration (already resolved to a URL / data URI), or null when hidden. */
+  avatar?: ResolvedAvatar | null;
+}
+
+/** Hero illustration with intrinsic size (no layout shift) and a real alt text. */
+export function Avatar({ a, className, eager = true }: { a: ResolvedAvatar; className?: string; eager?: boolean }) {
+  return (
+    <img
+      src={a.src}
+      alt={a.alt}
+      width={a.width}
+      height={a.height}
+      className={className}
+      loading={eager ? "eager" : "lazy"}
+      decoding="async"
+      style={{ background: a.shape === "frame" || a.shape === "scene" ? a.tone : undefined }}
+    />
+  );
 }
 
 export type Visibility = Record<SectionKey, boolean>;
@@ -203,3 +222,128 @@ section[id]{scroll-margin-top:88px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rise{animation:none}*{transition:none!important}}
 @media print{nav,.no-print{display:none!important}section{break-inside:avoid}}
 `;
+
+/* ---------------------------------------------------------------- */
+/* Resume highlights — facts read straight from the parsed resume.   */
+/* Nothing here is invented: every value is derived from real fields */
+/* and anything that can't be worked out is simply left out.         */
+/* ---------------------------------------------------------------- */
+
+const MONTHS: Record<string, number> = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, sept: 8, oct: 9, nov: 10, dec: 11 };
+const PRESENT_RE = /^(present|current|currently|now|ongoing|till date|to date|today)$/i;
+
+/** Parses "Jan 2024", "January 2024", "01/2024", "2024-01", "2024" → months since year 0 (null if unknown). */
+export function parseMonth(raw: string, now = new Date()): number | null {
+  const s = raw.trim().replace(/[’']/g, "");
+  if (!s) return null;
+  if (PRESENT_RE.test(s)) return now.getFullYear() * 12 + now.getMonth();
+  let m = s.match(/^([a-z]{3,9})\.?\s*,?\s*(\d{4})$/i);
+  if (m && MONTHS[m[1].slice(0, 4).toLowerCase()] !== undefined) return +m[2] * 12 + MONTHS[m[1].slice(0, 4).toLowerCase()];
+  if (m && MONTHS[m[1].slice(0, 3).toLowerCase()] !== undefined) return +m[2] * 12 + MONTHS[m[1].slice(0, 3).toLowerCase()];
+  m = s.match(/^(\d{1,2})[/.-](\d{4})$/);
+  if (m && +m[1] >= 1 && +m[1] <= 12) return +m[2] * 12 + (+m[1] - 1);
+  m = s.match(/^(\d{4})[/.-](\d{1,2})$/);
+  if (m && +m[2] >= 1 && +m[2] <= 12) return +m[1] * 12 + (+m[2] - 1);
+  m = s.match(/^(\d{4})$/);
+  if (m) return +m[1] * 12;
+  return null;
+}
+
+export function isPresent(raw: string): boolean {
+  return PRESENT_RE.test(raw.trim());
+}
+
+export interface Highlights {
+  /** The role marked "Present" (or open-ended) — the person's current job. */
+  now?: { role: string; company: string; since: string };
+  /** Most recent finished role, when nothing is current. */
+  latest?: { role: string; company: string; until: string };
+  /** Whole years of full-time (non-internship) experience, only when ≥ 1. */
+  years?: number;
+  internships: number;
+  jobs: number;
+  projects: number;
+  skills: number;
+  topSkills: string[];
+  /** Highest / first listed degree. */
+  degree?: { title: string; school: string; year: string; grade: string; student: boolean };
+  /** e.g. { value: "8.7", label: "CGPA" } parsed from the first education grade. */
+  score?: { value: string; label: string };
+  location: string;
+}
+
+export function highlights(p: Profile, now = new Date()): Highlights {
+  const roles = p.experience.filter((e) => e.role || e.company);
+  const current = roles.find((e) => isPresent(e.endDate) || (!e.endDate && e.startDate));
+  const latest = !current ? roles[0] : undefined;
+
+  // Full-time years: union of work (not internship) spans.
+  const spans = roles
+    .filter((e) => e.type === "work")
+    .map((e) => [parseMonth(e.startDate, now), e.endDate ? parseMonth(e.endDate, now) : current === e ? parseMonth("present", now) : null] as const)
+    .filter((x): x is readonly [number, number] => x[0] !== null && x[1] !== null && x[1] >= x[0])
+    .sort((a, b) => a[0] - b[0]);
+  let months = 0;
+  let end = -Infinity;
+  for (const [s, e] of spans) {
+    if (s > end) { months += e - s + 1; end = e; }
+    else if (e > end) { months += e - end; end = e; }
+  }
+  const years = Math.floor(months / 12);
+
+  const edu = p.education.find((e) => e.degree || e.institution);
+  let score: Highlights["score"];
+  if (edu?.grade) {
+    const g = edu.grade;
+    const cg = g.match(/(c?gpa|sgpa|gpa)[^\d]*(\d+(?:\.\d+)?)(\s*\/\s*\d+(?:\.\d+)?)?/i);
+    const pc = g.match(/(\d+(?:\.\d+)?)\s*%/);
+    if (cg) score = { value: cg[2] + (cg[3] ? cg[3].replace(/\s+/g, "") : ""), label: cg[1].toUpperCase() };
+    else if (pc) score = { value: pc[1] + "%", label: "Score" };
+  }
+  const eduEnd = edu ? parseMonth(edu.endDate, now) : null;
+  const nowM = now.getFullYear() * 12 + now.getMonth();
+
+  return {
+    now: current ? { role: current.role, company: current.company, since: current.startDate } : undefined,
+    latest: latest ? { role: latest.role, company: latest.company, until: latest.endDate } : undefined,
+    years: years >= 1 ? years : undefined,
+    internships: roles.filter((e) => e.type === "internship").length,
+    jobs: roles.filter((e) => e.type === "work").length,
+    projects: p.projects.filter((x) => x.name).length,
+    skills: allSkills(p).length,
+    topSkills: allSkills(p).slice(0, 6),
+    degree: edu
+      ? {
+          title: edu.degree,
+          school: edu.institution,
+          year: (edu.endDate.match(/\d{4}/) ?? [""])[0],
+          grade: edu.grade,
+          student: eduEnd !== null && eduEnd > nowM,
+        }
+      : undefined,
+    score,
+    location: p.contact.location,
+  };
+}
+
+/** "ML Engineer at Northwind" / "Previously Intern at Finlytics" — the one-line status under a hero. */
+export function statusLine(h: Highlights): { lead: string; role: string; company: string } | null {
+  if (h.now) return { lead: "Currently", role: h.now.role, company: h.now.company };
+  if (h.latest) return { lead: "Previously", role: h.latest.role, company: h.latest.company };
+  if (h.degree?.student && h.degree.school) return { lead: "Studying at", role: "", company: h.degree.school };
+  return null;
+}
+
+/** Up to `max` headline numbers, most meaningful first (years > jobs/internships > projects > score > skills). */
+export function keyFacts(p: Profile, v: Visibility, max = 4, h = highlights(p)): Array<{ value: string; label: string }> {
+  const out: Array<{ value: string; label: string }> = [];
+  if (v.experience) {
+    if (h.years) out.push({ value: `${h.years}+`, label: h.years === 1 ? "Year experience" : "Years experience" });
+    else if (h.jobs) out.push({ value: String(h.jobs), label: h.jobs === 1 ? "Role" : "Roles" });
+    if (h.internships) out.push({ value: String(h.internships), label: h.internships === 1 ? "Internship" : "Internships" });
+  }
+  if (v.projects && h.projects) out.push({ value: String(h.projects), label: h.projects === 1 ? "Project" : "Projects" });
+  if (v.education && h.score) out.push({ value: h.score.value, label: h.score.label });
+  if (v.skills && h.skills) out.push({ value: String(h.skills), label: "Skills" });
+  return out.slice(0, max);
+}

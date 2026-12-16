@@ -1,3 +1,4 @@
+import { isAvatarChoice } from "./avatars";
 import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from "lz-string";
 import { ProfileSchema, SECTION_KEYS, TEMPLATE_IDS, type PortfolioSettings, type Profile, type SectionKey, type TemplateId } from "./types";
 
@@ -29,6 +30,7 @@ export function decodeShare(hash: string): { profile: Profile; settings: Portfol
       template: ids.includes(s.template) ? s.template : "studio",
       accent: typeof s.accent === "string" && /^#[0-9a-f]{3,8}$/i.test(s.accent) ? s.accent : "#0064e0",
       hidden: Array.isArray(s.hidden) ? s.hidden.filter((h): h is SectionKey => (SECTION_KEYS as readonly string[]).includes(h)) : [],
+      ...(isAvatarChoice(s.avatar) ? { avatar: s.avatar } : {}),
     };
     return { profile, settings };
   } catch {

@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import type { TemplateId } from "@/lib/types";
+import type { AvatarId } from "@/lib/avatars";
 import { BentoTemplate, bentoCss } from "./bento";
 import { CanvasTemplate, canvasCss } from "./canvas";
 import { EditorialTemplate, editorialCss } from "./editorial";
@@ -18,6 +19,8 @@ export interface TemplateDef {
   /** Preview swatch colours for the picker [background, surface, text] */
   swatch: [string, string, string];
   accents: string[];
+  /** Default hero illustration, chosen to match the template's art direction. */
+  avatar: AvatarId;
   /** Self-hosted variable fonts (in /public/fonts) — inlined on export so the site works offline. */
   fonts: FontFile[];
   css: (accent: string) => string;
@@ -67,6 +70,7 @@ export const TEMPLATES: TemplateDef[] = [
     description: "Endless name marquee, oversized work rows that expand on click and serif-italic accents. For designers & makers.",
     swatch: ["#ecebe6", "#141413", "#141413"],
     accents: ["#ff4d00", "#2b59ff", "#0b8f6a", "#c2185b", "#141413"],
+    avatar: "curly",
     fonts: [F.bricolage, F.instrumentItalic],
     css: studioCss,
     Component: StudioTemplate,
@@ -78,6 +82,7 @@ export const TEMPLATES: TemplateDef[] = [
     description: "Bright white canvas, rounded showcase cards and pill buttons. Polished and recruiter-friendly.",
     swatch: ["#ffffff", "#f1f4f7", "#0a1317"],
     accents: ["#0064e0", "#a121ce", "#1e7f3a", "#e41e3f", "#b45309"],
+    avatar: "painted",
     fonts: [F.montserrat],
     css: canvasCss,
     Component: CanvasTemplate,
@@ -89,6 +94,7 @@ export const TEMPLATES: TemplateDef[] = [
     description: "Terminal-flavoured hero, glowing timeline and mono accents. Built for engineers.",
     swatch: ["#07080c", "#0e1017", "#e7e9f0"],
     accents: ["#8b6dff", "#22d3ee", "#34d399", "#f472b6", "#fbbf24"],
+    avatar: "nightdesk",
     fonts: [F.inter, F.mono],
     css: midnightCss,
     Component: MidnightTemplate,
@@ -100,6 +106,7 @@ export const TEMPLATES: TemplateDef[] = [
     description: "Warm paper, towering serif masthead and ruled entries. Timeless and distinctive.",
     swatch: ["#f6f1e7", "#efe7d6", "#1d1b16"],
     accents: ["#c2410c", "#1d4ed8", "#166534", "#7e22ce", "#0f766e"],
+    avatar: "crayon",
     fonts: [F.fraunces, F.frauncesItalic, F.inter],
     css: editorialCss,
     Component: EditorialTemplate,
@@ -111,6 +118,7 @@ export const TEMPLATES: TemplateDef[] = [
     description: "Every section becomes a tile. Bold, modern and great on mobile.",
     swatch: ["#efefec", "#ffffff", "#121212"],
     accents: ["#d43d00", "#0064e0", "#047857", "#a121ce", "#e11d48"],
+    avatar: "selfie",
     fonts: [F.grotesk],
     css: bentoCss,
     Component: BentoTemplate,
@@ -122,6 +130,7 @@ export const TEMPLATES: TemplateDef[] = [
     description: "International Typographic Style: oversized grotesk, numbered sections and rows that flood with colour on hover.",
     swatch: ["#ffffff", "#ffffff", "#111111"],
     accents: ["#e30613", "#0047bb", "#cc3f00", "#00875a", "#111111"],
+    avatar: "doodle",
     fonts: [F.interTight],
     css: swissCss,
     Component: SwissTemplate,
@@ -133,6 +142,7 @@ export const TEMPLATES: TemplateDef[] = [
     description: "Neo-brutalist cards with hard shadows, a skills ticker, sticker labels and buttons that press when clicked.",
     swatch: ["#fbf7ee", "#ffffff", "#0d0d0d"],
     accents: ["#ffd23f", "#ff7aa2", "#7ae0ff", "#b4f461", "#ff8a3d"],
+    avatar: "lookup",
     fonts: [F.archivo, F.spaceMono, F.spaceMonoBold],
     css: brutalCss,
     Component: BrutalTemplate,
@@ -144,6 +154,7 @@ export const TEMPLATES: TemplateDef[] = [
     description: "Your résumé as a beautifully typeset paper document with collapsible entries. Prints as a clean CV.",
     swatch: ["#e7e4dd", "#fffdf8", "#1f1d1a"],
     accents: ["#8a1c1c", "#1f3a5f", "#2f5d50", "#7a5c1e", "#1f1d1a"],
+    avatar: "moody",
     fonts: [F.newsreader, F.newsreaderItalic, F.inter],
     css: ledgerCss,
     Component: LedgerTemplate,

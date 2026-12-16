@@ -3,6 +3,7 @@
 import { renderPortfolioHtml, portfolioFileName } from "./render";
 import type { PortfolioSettings, Profile } from "./types";
 import { getTemplate } from "@/templates";
+import { resolveAvatar } from "./avatars";
 
 function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -38,7 +39,17 @@ export async function downloadWebsite(profile: Profile, settings: PortfolioSetti
       }
     }),
   );
-  const html = renderPortfolioHtml(profile, settings, { inlineFonts, fontBase: "fonts/" });
+  const inlineAssets: Record<string, string> = {};
+  const avatar = resolveAvatar(settings.avatar, tpl.avatar, profile.name, (f) => f);
+  if (avatar) {
+    try {
+      const res = await fetch(`/avatars/${avatar.file}`);
+      if (res.ok) inlineAssets[avatar.file] = await blobToDataUrl(await res.blob());
+    } catch {
+      /* exported page simply references the file */
+    }
+  }
+  const html = renderPortfolioHtml(profile, settings, { inlineFonts, fontBase: "fonts/", inlineAssets, assetBase: "avatars/" });
   const name = portfolioFileName(profile);
   download(new Blob([html], { type: "text/html;charset=utf-8" }), name);
   return name;

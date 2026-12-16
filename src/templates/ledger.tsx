@@ -9,6 +9,9 @@ import {
   motionCss,
   telHref,
   visibility,
+  Avatar,
+  highlights,
+  statusLine,
   type TemplateProps,
 } from "./shared";
 
@@ -17,8 +20,10 @@ import {
  * desk, a contact/skills sidebar, collapsible entries (native <details>) and
  * print-perfect styles. Ideal when the portfolio doubles as a CV.
  */
-export function LedgerTemplate({ profile: p, settings }: TemplateProps) {
+export function LedgerTemplate({ profile: p, settings, avatar }: TemplateProps) {
   const v = visibility(p, settings);
+  const h = highlights(p);
+  const status = statusLine(h);
   const paragraphs = aboutParagraphs(p.about);
   const hasSide = v.contact || v.skills || v.education || v.certifications;
 
@@ -28,9 +33,26 @@ export function LedgerTemplate({ profile: p, settings }: TemplateProps) {
       <main id="top" className="l-desk">
         <article className="l-sheet rise">
           <header className="l-head">
-            <div>
-              <h1 className="l-name">{p.name || "Curriculum Vitae"}</h1>
-              {p.headline && <p className="l-headline">{p.headline}</p>}
+            <div className="l-id">
+              {avatar && (
+                <figure className={`l-photo l-photo-${avatar.shape}`}>
+                  <Avatar a={avatar} className="l-photo-img" />
+                </figure>
+              )}
+              <div>
+                <h1 className="l-name">{p.name || "Curriculum Vitae"}</h1>
+                {p.headline && <p className="l-headline">{p.headline}</p>}
+                {(status || h.years || h.projects > 0) && (
+                  <p className="l-summary">
+                    {[
+                      status ? `${status.lead} ${[status.role, status.company].filter(Boolean).join(", ")}` : "",
+                      h.years ? `${h.years}+ years experience` : "",
+                      h.projects ? `${h.projects} project${h.projects === 1 ? "" : "s"}` : "",
+                      h.score ? `${h.score.label} ${h.score.value}` : "",
+                    ].filter(Boolean).join("  ·  ")}
+                  </p>
+                )}
+              </div>
             </div>
             {(p.contact.email || p.contact.location) && (
               <div className="l-head-meta">
@@ -173,6 +195,15 @@ body{background:var(--desk);color:var(--ink);font-family:var(--serif);font-size:
 .l-desk{padding:56px 24px 32px}
 .l-sheet{max-width:1000px;margin:0 auto;background:var(--sheet);border-radius:4px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 20px 50px -30px rgba(40,30,10,.45);border-top:6px solid var(--accent);padding:64px 72px 72px}
 .l-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;padding-bottom:28px;border-bottom:1px solid var(--ink)}
+/* the whole sheet rises in without fading, so its content is visible on the first paint (LCP) */
+.l-sheet.rise{animation-name:l-rise}
+@keyframes l-rise{from{transform:translateY(14px)}to{transform:none}}
+.l-id{display:flex;align-items:center;gap:26px}
+.l-photo{margin:0;flex:none;width:112px;height:112px;padding:5px;background:#fff;border:1px solid var(--rule);box-shadow:0 1px 0 var(--rule),0 10px 24px -16px rgba(31,29,26,.45)}
+.l-photo-img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;filter:saturate(.85)}
+.l-photo-circle{border-radius:50%}.l-photo-circle .l-photo-img{border-radius:50%}
+.l-photo-cutout .l-photo-img,.l-photo-ink .l-photo-img{object-fit:contain;object-position:50% 100%;background:color-mix(in srgb,var(--accent) 8%,#fff)}
+.l-summary{font-family:var(--sans);font-size:13px;color:var(--mute);margin-top:12px;line-height:1.5;white-space:pre-wrap}
 .l-name{font-size:clamp(40px,5.6vw,62px);font-weight:500;letter-spacing:-.025em;line-height:1}
 .l-headline{font-style:italic;font-size:22px;color:var(--accent);margin-top:10px}
 .l-head-meta{display:flex;flex-direction:column;align-items:flex-end;font-family:var(--sans);font-size:13px;color:var(--mute);gap:2px}
@@ -215,7 +246,7 @@ body{background:var(--desk);color:var(--ink);font-family:var(--serif);font-size:
 .l-list li::before{content:"·";position:absolute;left:2px;color:var(--accent);font-weight:700}
 .l-foot{max-width:1000px;margin:20px auto 0;text-align:center;font-family:var(--sans);font-size:12px;color:#55514a}
 ${motionCss(".l-main .l-block,.l-side .l-block")}
-@media (max-width:860px){.l-sheet{padding:40px 28px 48px}.l-body{grid-template-columns:1fr;gap:32px}.l-side{border-right:0;padding-right:0;border-bottom:1px solid var(--rule);padding-bottom:28px;order:2}.l-head-meta{align-items:flex-start}}
-@media (max-width:520px){.l-desk{padding:0}.l-sheet{border-radius:0;padding:32px 20px 40px}.l-entry summary{flex-direction:column;gap:2px}.l-foot{padding:0 16px 24px}}
+@media (max-width:860px){.l-sheet{padding:40px 28px 48px}.l-body{grid-template-columns:1fr;gap:32px}.l-side{border-right:0;padding-right:0;border-bottom:1px solid var(--rule);padding-bottom:28px;order:2}.l-head-meta{align-items:flex-start}.l-id{align-items:flex-start;gap:18px}.l-photo{width:88px;height:88px}}
+@media (max-width:520px){.l-id{flex-direction:column}.l-desk{padding:0}.l-sheet{border-radius:0;padding:32px 20px 40px}.l-entry summary{flex-direction:column;gap:2px}.l-foot{padding:0 16px 24px}}
 @media print{body{background:#fff}.l-desk{padding:0}.l-sheet{box-shadow:none;border-top:0;padding:0;max-width:none}.l-foot{display:none}.l-entry::before,.l-entry-title::before{display:none}.l-entry,.l-entry summary{padding-left:0;margin-left:0}a{color:inherit;background:none!important}}
 `;

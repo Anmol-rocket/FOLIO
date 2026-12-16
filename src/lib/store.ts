@@ -2,6 +2,7 @@
 
 import { ProfileSchema, TEMPLATE_IDS, type ParseResponse, type PortfolioDoc, type PortfolioSettings, type Profile, type TemplateId } from "./types";
 import { getTemplate } from "@/templates";
+import type { AvatarId } from "./avatars";
 
 /**
  * No database: the working portfolio lives in the browser (localStorage).
@@ -42,11 +43,15 @@ export function defaultSettings(): PortfolioSettings {
   return { template: id, accent: getTemplate(id).accents[0], hidden: [] };
 }
 
+/** The bundled sample resumes get a matching illustrated portrait. */
+const SAMPLE_AVATARS: Record<string, AvatarId> = { "priya-nair-resume.pdf": "earbuds" };
+
 export function docFromParse(res: ParseResponse): StoredDoc {
+  const sampleAvatar = SAMPLE_AVATARS[res.meta.fileName];
   return {
     profile: res.profile,
     original: structuredClone(res.profile),
-    settings: defaultSettings(),
+    settings: { ...defaultSettings(), ...(sampleAvatar ? { avatar: sampleAvatar } : {}) },
     meta: res.meta,
     updatedAt: Date.now(),
   };
