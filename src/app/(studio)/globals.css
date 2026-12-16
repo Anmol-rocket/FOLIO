@@ -3,6 +3,8 @@
 /* Design tokens — mapped 1:1 from the provided Meta design-system analysis */
 @theme {
   --font-sans: "Montserrat Variable", "Montserrat", Helvetica, Arial, "Noto Sans", sans-serif;
+  /* Handwritten accent for annotations next to the illustrations */
+  --font-hand: "Caveat Variable", "Caveat", "Segoe Print", "Bradley Hand", cursive;
 
   --color-primary: #0064e0;
   --color-primary-deep: #0457cb;
@@ -25,6 +27,9 @@
   --color-hairline: #ced0d4;
   --color-hairline-soft: #dee3e9;
   --color-disabled: #bcc0c4;
+  /* Warm tints sampled from the illustrations */
+  --color-blush: #fbe4e1;
+  --color-salmon: #ef8f88;
 
   --radius-xs: 2px;
   --radius-sm: 4px;
@@ -64,6 +69,17 @@
 }
 
 @layer components {
+  /* Illustrations are drawn on white paper — multiply drops the paper onto any tint behind them. */
+  .ink-illustration { mix-blend-mode: multiply; }
+  .wiggle { transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+  .wiggle:hover { transform: rotate(-2deg) scale(1.02); }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .reveal { animation: reveal-up linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+    }
+  }
+  @keyframes reveal-up { from { translate: 0 40px; } to { translate: 0 0; } }
+
   /* Buttons — always pills (rounded.full) */
   .btn-primary { letter-spacing:-0.14px;  @apply inline-flex items-center justify-center gap-2 rounded-full text-sm font-bold whitespace-nowrap transition active:scale-[.98] disabled:pointer-events-none disabled:opacity-50 bg-black px-[30px] py-[14px] text-white hover:bg-charcoal; }
   .btn-buy { letter-spacing:-0.14px;  @apply inline-flex items-center justify-center gap-2 rounded-full text-sm font-bold whitespace-nowrap transition active:scale-[.98] disabled:pointer-events-none disabled:opacity-50 bg-primary px-[30px] py-[14px] text-white hover:bg-primary-deep; }

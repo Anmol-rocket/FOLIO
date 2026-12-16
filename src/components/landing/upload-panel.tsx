@@ -1,33 +1,30 @@
 "use client";
 
 import { useEffect, useRef, useState, type DragEvent } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, ChevronRight, Download, FileUp, LockKeyhole, ScanSearch, X } from "lucide-react";
+import { AlertTriangle, ArrowRight, FileUp, X } from "lucide-react";
 import { useResumeUpload } from "@/hooks/use-resume-upload";
 import { PREF_EVENT, getPreferredTemplate, loadDoc, setPreferredTemplate } from "@/lib/store";
 import type { TemplateId } from "@/lib/types";
 import { getTemplate } from "@/templates";
+import { Scribble, SketchArrow } from "./hand";
 import { ProcessingOverlay } from "./processing-overlay";
 
 export const SAMPLES = [
-  { path: "/samples/aarav-mehta-resume.pdf", name: "Aarav Mehta", role: "Full Stack Developer", layout: "1 page · single column", initials: "AM" },
-  { path: "/samples/priya-nair-resume.pdf", name: "Priya Nair", role: "Machine Learning Engineer", layout: "1 page · two columns", initials: "PN" },
+  { path: "/samples/aarav-mehta-resume.pdf", name: "Aarav", full: "Aarav Mehta", role: "developer", avatar: "/illustrations/avatar-aarav.webp" },
+  { path: "/samples/priya-nair-resume.pdf", name: "Priya", full: "Priya Nair", role: "ML engineer", avatar: "/illustrations/avatar-priya.webp" },
 ];
 
-/** Reassurance rows, styled like the design system's purchase-rail perks (line icon + bold line + detail). */
-const PERKS = [
-  { icon: LockKeyhole, title: "Private by design", body: "Processed in memory. Nothing is stored." },
-  { icon: ScanSearch, title: "Only what’s in your resume", body: "Missing details are hidden, never invented." },
-  { icon: Download, title: "Yours to keep", body: "Download a website you can host anywhere." },
-];
+/** Fired by other parts of the page ("Let's go" CTA) to open the file picker. */
+export const OPEN_PICKER_EVENT = "folio:open-picker";
 
 /**
- * Hero: headline + dual CTA on the left, and an action panel on the right
- * modelled on the design system's buy-now rail. Every path is one action:
- * drop/choose a PDF → it builds; click a sample → it builds.
+ * Hero: a human headline, one pill-shaped uploader (drop or browse → builds
+ * immediately), two illustrated sample people, and a hand-drawn scene.
  */
 export function HeroUpload() {
-  const { state, upload, uploadSample, cancel, reset, maxMb, engine } = useResumeUpload();
+  const { state, upload, uploadSample, cancel, reset, maxMb } = useResumeUpload();
   const input = useRef<HTMLInputElement>(null);
   const [drag, setDrag] = useState(false);
   const [preferred, setPreferred] = useState<TemplateId | null>(null);
@@ -38,8 +35,13 @@ export function HeroUpload() {
     const doc = loadDoc();
     if (doc) setExisting(doc.profile.name || "your");
     const onPref = (e: Event) => setPreferred((e as CustomEvent<TemplateId | null>).detail);
+    const onOpen = () => input.current?.click();
     window.addEventListener(PREF_EVENT, onPref);
-    return () => window.removeEventListener(PREF_EVENT, onPref);
+    window.addEventListener(OPEN_PICKER_EVENT, onOpen);
+    return () => {
+      window.removeEventListener(PREF_EVENT, onPref);
+      window.removeEventListener(OPEN_PICKER_EVENT, onOpen);
+    };
   }, []);
 
   const start = (file: File | undefined) => {
@@ -48,123 +50,64 @@ export function HeroUpload() {
     upload(file);
   };
 
+  const openPicker = () => input.current?.click();
+
   const onDrop = (e: DragEvent) => {
     e.preventDefault();
     setDrag(false);
     start(e.dataTransfer.files?.[0]);
   };
 
-  const openPicker = () => input.current?.click();
-
   return (
-    <section id="upload" className="mx-auto grid max-w-[1280px] scroll-mt-20 grid-cols-[minmax(0,1fr)] items-center gap-12 px-4 pb-20 pt-10 sm:px-8 lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:pt-16">
+    <section id="upload" className="relative mx-auto grid max-w-[1280px] scroll-mt-20 grid-cols-[minmax(0,1fr)] items-center gap-10 px-4 pb-16 pt-12 sm:px-8 lg:grid-cols-[1.12fr_0.88fr] lg:gap-6 lg:pb-24 lg:pt-20">
       <div className="min-w-0">
-        <p className="flex items-center gap-3 text-sm font-bold text-charcoal">
-          <span className="rounded-full bg-warning px-2.5 py-1 text-xs font-bold text-ink-deep">New</span>
-          8 animated portfolio templates
-        </p>
-        <h1 className="mt-6 text-[40px] font-medium leading-[1.1] tracking-[-1px] sm:text-[56px] lg:text-[64px] lg:leading-[1.08]">
+        <p className="font-hand -rotate-2 text-[26px] leading-none text-primary">no forms. no fuss. just your PDF.</p>
+        <h1 className="mt-5 text-[42px] font-medium leading-[1.06] tracking-[-1.2px] sm:text-[60px] lg:text-[68px]">
           Your resume,
           <br />
-          reborn as a <span className="text-primary">portfolio.</span>
+          but make it a{" "}
+          <span className="relative inline-block whitespace-nowrap">
+            website.
+            <Scribble className="absolute -bottom-2 left-0 h-4 w-full text-primary sm:-bottom-3 sm:h-5" />
+          </span>
         </h1>
-        <p className="mt-5 max-w-xl text-lg leading-relaxed text-charcoal">
-          Upload a PDF and Folio reads it, organises every section and designs a responsive portfolio website. No forms,
-          no copy-pasting, no sign-up.
+        <p className="mt-7 max-w-[540px] text-lg leading-relaxed text-charcoal">
+          Drop in a PDF. Folio reads every section, lays it out beautifully and hands you a portfolio you can share in a minute.
         </p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <button className="btn-primary" onClick={openPicker}>
-            Upload your resume
-          </button>
-          <a className="btn-secondary" href="#templates">
-            See templates
-          </a>
-        </div>
-      </div>
 
-      {/* Action panel */}
-      <div
-        className={`min-w-0 animate-rise rounded-xl border bg-canvas p-6 shadow-panel transition-colors [animation-delay:120ms] sm:p-8 ${
-          drag ? "border-[#0143b5]" : "border-hairline-soft"
-        }`}
-        onDragOver={(e) => {
-          e.preventDefault();
-          setDrag(true);
-        }}
-        onDragLeave={(e) => {
-          if (!e.currentTarget.contains(e.relatedTarget as Node)) setDrag(false);
-        }}
-        onDrop={onDrop}
-      >
-        {existing && (
-          <Link
-            href="/studio"
-            className="-mx-2 -mt-2 mb-5 flex items-center justify-between gap-3 rounded-lg bg-soft px-4 py-3 text-sm transition hover:bg-hairline-soft sm:-mx-4 sm:-mt-4"
-          >
-            <span className="min-w-0">
-              <span className="block font-bold text-ink-deep">Continue where you left off</span>
-              <span className="block truncate text-steel">{existing === "your" ? "Your portfolio" : `${existing}’s portfolio`} is saved in this browser</span>
-            </span>
-            <ChevronRight size={18} className="shrink-0 text-ink-deep" />
-          </Link>
-        )}
-
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h2 className="text-[22px] font-medium leading-tight sm:text-2xl">Create your portfolio</h2>
-            <p className="mt-1 text-sm text-steel">Ready in about 10 seconds. Free, no account.</p>
-          </div>
-          <span className="shrink-0 rounded-full bg-[#1e7f3a] px-2.5 py-1 text-xs font-bold text-white">Free</span>
-        </div>
-
-        {preferred && (
-          <div className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-[rgba(10,19,23,0.12)] px-4 py-2.5 text-sm">
-            <span className="flex min-w-0 items-center gap-2">
-              <span className="size-3 shrink-0 rounded-full" style={{ background: getTemplate(preferred).accents[0] }} aria-hidden="true" />
-              <span className="truncate">
-                Template: <b className="text-ink-deep">{getTemplate(preferred).name}</b>
-              </span>
-            </span>
-            <button className="icon-btn size-8 shrink-0" onClick={() => setPreferredTemplate(null)} aria-label="Clear template choice">
-              <X size={15} />
-            </button>
-          </div>
-        )}
-
-        {/* Drop zone (one action: choose or drop → builds) */}
+        {/* Pill uploader */}
         <div
-          role="button"
-          tabIndex={0}
-          onClick={openPicker}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              openPicker();
-            }
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDrag(true);
           }}
-          aria-label={`Upload a PDF resume, up to ${maxMb} MB`}
-          className={`mt-5 flex cursor-pointer items-center gap-4 rounded-lg transition ${
-            drag ? "border-2 border-[#0143b5] bg-[#0143b5]/[0.04] p-[19px]" : "border border-[rgba(10,19,23,0.12)] p-5 hover:border-ink-deep"
+          onDragLeave={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node)) setDrag(false);
+          }}
+          onDrop={onDrop}
+          className={`mt-9 flex max-w-[560px] items-center gap-3 rounded-full p-2 pl-5 transition ${
+            drag ? "bg-[#0143b5]/[0.06] ring-2 ring-[#0143b5]" : "bg-soft ring-1 ring-transparent hover:ring-hairline"
           }`}
         >
-          <span className={`grid size-11 shrink-0 place-items-center rounded-lg ${drag ? "bg-[#0143b5] text-white" : "bg-soft text-ink-deep"}`}>
-            <FileUp size={20} />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-[15px] font-bold text-ink-deep">
+          <FileUp size={22} strokeWidth={1.75} className={`shrink-0 ${drag ? "text-[#0143b5]" : "text-ink-deep"}`} aria-hidden="true" />
+          <button type="button" onClick={openPicker} className="min-w-0 flex-1 py-2 text-left">
+            <span className="block truncate text-[15px] font-bold text-ink-deep">
               {drag ? (
-                "Drop to build your portfolio"
+                "Let go to build your portfolio"
               ) : (
                 <>
-                  <span className="[@media(pointer:coarse)]:hidden">Drop your resume PDF here</span>
-                  <span className="hidden [@media(pointer:coarse)]:inline">Choose your resume PDF</span>
+                  <span className="[@media(pointer:coarse)]:hidden">Drop your resume here</span>
+                  <span className="hidden [@media(pointer:coarse)]:inline">Choose your resume</span>
                 </>
               )}
             </span>
-            <span className="block text-sm leading-snug text-steel">
-              <span className="[@media(pointer:coarse)]:hidden">or click to browse · </span>up to {maxMb}&nbsp;MB · text-based PDF
-            </span>
-          </span>
+            <span className="block truncate text-xs text-steel"><span className="hidden sm:inline">PDF with selectable text · </span><span className="sm:hidden">PDF · </span>up to {maxMb}&nbsp;MB</span>
+          </button>
+          <button type="button" onClick={openPicker} className="btn-buy shrink-0 !px-5 sm:!px-7">
+            <span className="hidden sm:inline">Upload PDF</span>
+            <span className="sm:hidden">Upload</span>
+            <ArrowRight size={16} />
+          </button>
         </div>
         <input
           ref={input}
@@ -179,30 +122,22 @@ export function HeroUpload() {
         />
 
         {state.phase === "error" && (
-          <div role="alert" className="mt-4 flex gap-3 rounded-lg border border-critical-strong/40 bg-critical/5 p-4 animate-fade">
+          <div role="alert" className="mt-4 flex max-w-[560px] gap-3 border-l-4 border-critical bg-critical/5 py-3 pl-4 pr-2 animate-fade">
             <AlertTriangle size={18} className="mt-0.5 shrink-0 text-critical" />
             <div className="min-w-0 flex-1 text-sm">
               <p className="font-bold text-ink-deep">{state.error.title}</p>
               <p className="mt-0.5 text-charcoal">{state.error.message !== state.error.title ? state.error.message : state.error.hint}</p>
               {state.error.message !== state.error.title && <p className="mt-1 text-steel">{state.error.hint}</p>}
             </div>
-            <button className="icon-btn -mr-2 -mt-2 size-8 shrink-0 bg-transparent" onClick={reset} aria-label="Dismiss error">
+            <button className="icon-btn size-8 shrink-0 bg-transparent" onClick={reset} aria-label="Dismiss error">
               <X size={15} />
             </button>
           </div>
         )}
 
-        <button onClick={openPicker} className="btn-buy mt-4 w-full">
-          Upload resume (PDF) <ArrowRight size={16} />
-        </button>
-
-        <div className="my-5 flex items-center gap-3 text-xs font-bold text-steel">
-          <span className="h-px flex-1 bg-hairline-soft" />
-          or start with a sample resume
-          <span className="h-px flex-1 bg-hairline-soft" />
-        </div>
-
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-2 sm:grid-cols-2">
+        {/* Samples as illustrated people */}
+        <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-3 text-sm text-charcoal">
+          <span>No resume handy? Borrow one:</span>
           {SAMPLES.map((s) => (
             <button
               key={s.path}
@@ -211,32 +146,57 @@ export function HeroUpload() {
                 reset();
                 uploadSample(s.path);
               }}
-              aria-label={`Build a portfolio from the sample resume of ${s.name}, ${s.role}`}
-              className="group flex w-full min-w-0 items-center gap-3 rounded-lg border border-[rgba(10,19,23,0.12)] px-3.5 py-3 text-left transition hover:border-ink-deep"
+              aria-label={`Build a portfolio from ${s.full}'s sample resume (${s.role})`}
+              className="group inline-flex items-center gap-2 rounded-full border border-hairline py-1 pl-1 pr-3.5 transition hover:border-ink-deep"
             >
-              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-ink-deep text-xs font-bold text-white">{s.initials}</span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-bold text-ink-deep">{s.name}</span>
-                <span className="block text-xs leading-snug text-steel">{s.role}</span>
+              <span className="relative size-8 overflow-hidden rounded-full bg-blush">
+                <Image src={s.avatar} alt="" width={64} height={64} className="ink-illustration size-full object-cover object-top" />
               </span>
-              <ChevronRight size={16} className="shrink-0 text-steel transition group-hover:translate-x-0.5 group-hover:text-ink-deep" />
+              <span className="font-bold text-ink-deep">{s.name}</span>
+              <span className="text-steel">{s.role}</span>
             </button>
           ))}
         </div>
 
-        <ul className="mt-6 grid gap-4 border-t border-hairline-soft pt-6">
-          {PERKS.map((p) => (
-            <li key={p.title} className="flex items-start gap-4">
-              <p.icon size={24} strokeWidth={1.5} className="shrink-0 text-ink-deep" aria-hidden="true" />
-              <span className="min-w-0">
-                <span className="block text-sm font-bold text-ink-deep">{p.title}</span>
-                <span className="block text-sm text-steel">{p.body}</span>
+        {(existing || preferred) && (
+          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+            {existing && (
+              <Link href="/studio" className="inline-flex items-center gap-1.5 font-bold text-primary underline-offset-4 hover:underline">
+                Continue {existing === "your" ? "your" : `${existing}’s`} portfolio <ArrowRight size={14} />
+              </Link>
+            )}
+            {preferred && (
+              <span className="inline-flex items-center gap-2 text-charcoal">
+                <span className="size-2.5 rounded-full" style={{ background: getTemplate(preferred).accents[0] }} aria-hidden="true" />
+                Building with <b className="text-ink-deep">{getTemplate(preferred).name}</b>
+                <button className="text-steel underline underline-offset-2 hover:text-ink-deep" onClick={() => setPreferredTemplate(null)}>
+                  change
+                </button>
               </span>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-5 text-xs text-steel">
-          Parsing: {engine === "ai" ? "AI-assisted, verified against your PDF" : "built-in parser, runs without AI"}
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Hand-drawn scene */}
+      <div className="relative mx-auto mb-10 w-full max-w-[460px] lg:mb-0 lg:max-w-none">
+        <div className="absolute inset-x-[4%] bottom-[2%] top-[10%] -z-10 bg-blush" style={{ borderRadius: "58% 42% 55% 45% / 45% 55% 45% 55%" }} aria-hidden="true" />
+        <Image
+          src="/illustrations/desk.webp"
+          alt="A person relaxing with a coffee while their laptop builds their portfolio"
+          width={608}
+          height={711}
+          priority
+          className="ink-illustration relative ml-auto mr-[4%] h-auto w-[74%]"
+        />
+        <p className="font-hand absolute left-0 top-[4%] max-w-[150px] -rotate-6 text-[22px] leading-tight text-ink-deep sm:text-[26px]">
+          you, sipping coffee
+          <SketchArrow className="ml-6 mt-1 h-10 w-14 text-ink-deep" />
+        </p>
+        <p className="font-hand absolute -bottom-14 right-[4%] max-w-[230px] -rotate-2 text-right text-[22px] leading-tight text-primary sm:text-[26px]">
+          …while Folio does
+          <br />
+          the boring bit
         </p>
       </div>
 

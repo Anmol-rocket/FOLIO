@@ -2,15 +2,25 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Menu, X } from "lucide-react";
+import { OPEN_PICKER_EVENT } from "./upload-panel";
 import { setPreferredTemplate } from "@/lib/store";
 import type { TemplateId } from "@/lib/types";
+
+/** Opens the hero's file picker directly (keeps the click's user activation). */
+export function LetsGoButton() {
+  return (
+    <button type="button" className="btn-buy" onClick={() => window.dispatchEvent(new Event(OPEN_PICKER_EVENT))}>
+      Upload your resume <ArrowRight size={16} />
+    </button>
+  );
+}
 
 /** "Use this template" — remembers the choice and takes the visitor to the upload panel. */
 export function UseTemplateButton({ id, name }: { id: TemplateId; name: string }) {
   return (
     <button
       type="button"
-      className="btn-ghost btn-sm mt-5"
+      className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-ink-deep underline decoration-hairline decoration-2 underline-offset-[6px] transition hover:text-primary hover:decoration-primary"
       onClick={() => {
         setPreferredTemplate(id);
         document.getElementById("upload")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -48,7 +58,7 @@ export function MobileMenu() {
   }, [open]);
 
   return (
-    <div ref={panel} className="relative md:hidden">
+    <div ref={panel} className="relative">
       <button
         type="button"
         className="icon-btn border border-hairline"
