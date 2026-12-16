@@ -1,0 +1,192 @@
+{
+ "name": "Aarav Mehta",
+ "headline": "Full Stack Developer",
+ "about": "Full stack developer and final-year computer science student who enjoys turning messy problems into fast, accessible products. Shipped production features used by 20,000+ students, and comfortable across React, Node.js, Python and cloud infrastructure.",
+ "contact": {
+  "email": "aarav.mehta@example.com",
+  "phone": "+91 98765 43210",
+  "location": "Jaipur, Rajasthan"
+ },
+ "links": [
+  {
+   "url": "https://www.linkedin.com/in/aarav-mehta-demo",
+   "kind": "linkedin",
+   "label": "LinkedIn"
+  },
+  {
+   "url": "https://github.com/aarav-mehta-demo",
+   "kind": "github",
+   "label": "GitHub"
+  },
+  {
+   "url": "https://aaravmehta.dev",
+   "kind": "portfolio",
+   "label": "aaravmehta.dev"
+  }
+ ],
+ "education": [
+  {
+   "institution": "Indian Institute of Information Technology",
+   "degree": "B.Tech in Computer Science and Engineering",
+   "location": "Kota",
+   "startDate": "Aug 2022",
+   "endDate": "May 2026",
+   "grade": "CGPA 8.7/10",
+   "details": []
+  },
+  {
+   "institution": "Delhi Public School",
+   "degree": "Senior Secondary (Class XII), CBSE",
+   "location": "Jaipur",
+   "startDate": "",
+   "endDate": "2022",
+   "grade": "Percentage 94.2%",
+   "details": []
+  }
+ ],
+ "experience": [
+  {
+   "role": "Software Engineering Intern",
+   "company": "Finlytics Labs",
+   "location": "Bengaluru, India (Remote)",
+   "startDate": "May 2025",
+   "endDate": "Jul 2025",
+   "type": "internship",
+   "bullets": [
+    "Built a real-time expense insights service in Node.js and Redis that cut dashboard load time by 43%.",
+    "Designed REST and webhook APIs consumed by three internal teams; wrote 120+ integration tests with Jest.",
+    "Migrated legacy reports to a React + TypeScript component library, reducing UI bugs reported by QA by 30%."
+   ]
+  },
+  {
+   "role": "Frontend Developer Intern",
+   "company": "Campusly",
+   "location": "Jaipur, India",
+   "startDate": "Jan 2025",
+   "endDate": "Apr 2025",
+   "type": "internship",
+   "bullets": [
+    "Led the rebuild of the student onboarding flow in Next.js, improving completion rate from 61% to 84%.",
+    "Introduced Lighthouse CI and accessibility audits, raising the average accessibility score to 98."
+   ]
+  }
+ ],
+ "projects": [
+  {
+   "name": "DevPulse",
+   "description": "Engineering Analytics Dashboard",
+   "bullets": [
+    "Aggregates GitHub activity into team-level velocity, review-time and deployment metrics with live charts.",
+    "Implemented OAuth login, background sync workers and role-based dashboards for 40+ beta users."
+   ],
+   "tech": [
+    "Next.js",
+    "TypeScript",
+    "PostgreSQL",
+    "Prisma"
+   ],
+   "link": "https://github.com/aarav-mehta-demo/devpulse",
+   "date": ""
+  },
+  {
+   "name": "CareerBridge",
+   "description": "Campus Placement Platform",
+   "bullets": [
+    "Matches students with recruiter openings using skill tags; used by 1,200 students across two placement seasons.",
+    "Built resume screening filters and interview scheduling with automated email reminders."
+   ],
+   "tech": [
+    "React",
+    "Node.js",
+    "Express",
+    "MongoDB"
+   ],
+   "link": "",
+   "date": ""
+  },
+  {
+   "name": "Pathfinder Visualizer",
+   "description": "",
+   "bullets": [
+    "Interactive visualizer for A*, Dijkstra and BFS with maze generation; 300+ stars on GitHub."
+   ],
+   "tech": [
+    "TypeScript",
+    "Canvas API"
+   ],
+   "link": "",
+   "date": ""
+  }
+ ],
+ "skills": [
+  {
+   "category": "Languages",
+   "items": [
+    "TypeScript",
+    "JavaScript",
+    "Python",
+    "Java",
+    "SQL",
+    "C++"
+   ]
+  },
+  {
+   "category": "Frameworks",
+   "items": [
+    "React",
+    "Next.js",
+    "Node.js",
+    "Express",
+    "FastAPI",
+    "Tailwind CSS"
+   ]
+  },
+  {
+   "category": "Databases & Cloud",
+   "items": [
+    "PostgreSQL",
+    "MongoDB",
+    "Redis",
+    "AWS (EC2, S3, Lambda)",
+    "Docker"
+   ]
+  },
+  {
+   "category": "Tools",
+   "items": [
+    "Git",
+    "GitHub Actions",
+    "Jest",
+    "Playwright",
+    "Figma",
+    "Linux"
+   ]
+  }
+ ],
+ "certifications": [
+  {
+   "title": "AWS Certified Cloud Practitioner",
+   "issuer": "Amazon Web Services",
+   "date": "2025",
+   "link": ""
+  },
+  {
+   "title": "Google Data Analytics Professional Certificate",
+   "issuer": "Coursera",
+   "date": "2024",
+   "link": ""
+  }
+ ],
+ "achievements": [
+  "Winner, Smart Campus Hackathon 2024 \u2013 first place among 180 teams.",
+  "Solved 650+ problems on LeetCode; peak contest rating 1,940 (Knight)."
+ ],
+ "extras": [
+  {
+   "title": "Positions of Responsibility",
+   "items": [
+    "Technical Lead, Coding Club \u2013 organised 12 workshops for 400+ first-year students."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+flowchart LR
+  subgraph Browser["Browser (client)"]
+    L["Landing page<br/>upload panel"] -->|"multipart PDF<br/>XHR + progress"| API
+    S["Studio<br/>editor + live preview"]
+    LS[("localStorage<br/>portfolio doc")]
+    S <--> LS
+    S --> R["renderPortfolioHtml()<br/>React → static HTML"]
+    R --> IF["Sandboxed iframe<br/>desktop / tablet / phone"]
+    R --> DL["Download<br/>single .html (fonts inlined)"]
+    S --> SH["Share link<br/>/p#lz-compressed"]
+    SH --> P["/p page<br/>decodes fragment"]
+  end
+
+  subgraph Server["Next.js server (Route Handlers)"]
+    API["POST /api/parse"] --> V["Validate<br/>size · type · %PDF- magic"]
+    V --> X["Extract (unpdf / pdf.js)<br/>lines · fonts · columns · links"]
+    X --> RP["Rule-based parser<br/>sections → entries"]
+    RP --> G{"LLM key<br/>configured?"}
+    G -->|no| OUT["Profile JSON<br/>(Zod-validated)"]
+    G -->|yes| LLM["LLM parse<br/>Anthropic / OpenAI / Gemini"]
+    LLM --> GR["Grounding<br/>verify vs. source PDF"]
+    GR --> OUT
+    H["GET /api/health"]
+  end
+
+  OUT -->|"200 { profile, meta }"| LS
+  L --> H

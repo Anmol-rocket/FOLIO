@@ -1,0 +1,14 @@
+flowchart TD
+  A["pdf.js text items"] --> B["Group into visual lines<br/>(y-tolerance, x-gaps → segments)"]
+  B --> C{"Vertical gutter<br/>found?"}
+  C -->|yes| D["Split columns<br/>main column first"]
+  C -->|no| E["Single column"]
+  D --> F
+  E --> F["Map link annotations → lines"]
+  F --> G["Heading detection<br/>~150 synonyms + style signature"]
+  G --> H["Header block<br/>name · headline · contact · links"]
+  G --> I["Section blocks"]
+  I --> J["Experience / Projects / Education<br/>entry grouping + bullet merging"]
+  I --> K["Skills<br/>categories, paren-aware lists"]
+  I --> L["Certifications · Achievements · Extras"]
+  H & J & K & L --> M["Profile (Zod) + detection report"]

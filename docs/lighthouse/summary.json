@@ -1,0 +1,112 @@
+[
+  {
+    "report": "app-landing-desktop",
+    "performance": 100,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcp": "0.3\u00a0s",
+    "lcp": "0.6\u00a0s",
+    "tbt": "10\u00a0ms",
+    "cls": "0"
+  },
+  {
+    "report": "app-landing-mobile",
+    "performance": 95,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcp": "1.1\u00a0s",
+    "lcp": "2.4\u00a0s",
+    "tbt": "200\u00a0ms",
+    "cls": "0"
+  },
+  {
+    "report": "portfolio-bento-mobile",
+    "performance": 100,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcp": "1.0\u00a0s",
+    "lcp": "1.0\u00a0s",
+    "tbt": "10\u00a0ms",
+    "cls": "0"
+  },
+  {
+    "report": "portfolio-brutal-mobile",
+    "performance": 99,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcp": "1.5\u00a0s",
+    "lcp": "1.6\u00a0s",
+    "tbt": "20\u00a0ms",
+    "cls": "0.019"
+  },
+  {
+    "report": "portfolio-canvas-mobile",
+    "performance": 100,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcp": "1.1\u00a0s",
+    "lcp": "1.1\u00a0s",
+    "tbt": "0\u00a0ms",
+    "cls": "0.002"
+  },
+  {
+    "report": "portfolio-editorial-mobile",
+    "performance": 97,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcp": "2.0\u00a0s",
+    "lcp": "2.1\u00a0s",
+    "tbt": "30\u00a0ms",
+    "cls": "0.01"
+  },
+  {
+    "report": "portfolio-ledger-mobile",
+    "performance": 98,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcp": "1.8\u00a0s",
+    "lcp": "1.9\u00a0s",
+    "tbt": "0\u00a0ms",
+    "cls": "0"
+  },
+  {
+    "report": "portfolio-midnight-mobile",
+    "performance": 100,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcp": "1.4\u00a0s",
+    "lcp": "1.5\u00a0s",
+    "tbt": "40\u00a0ms",
+    "cls": "0"
+  },
+  {
+    "report": "portfolio-studio-mobile",
+    "performance": 100,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcp": "1.4\u00a0s",
+    "lcp": "1.4\u00a0s",
+    "tbt": "30\u00a0ms",
+    "cls": "0"
+  },
+  {
+    "report": "portfolio-swiss-mobile",
+    "performance": 100,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcp": "1.1\u00a0s",
+    "lcp": "1.1\u00a0s",
+    "tbt": "40\u00a0ms",
+    "cls": "0"
+  }
+]

@@ -1,0 +1,29 @@
+sequenceDiagram
+  autonumber
+  actor U as User
+  participant UI as Upload panel
+  participant API as /api/parse
+  participant PDF as Extractor (pdf.js)
+  participant P as Rule parser
+  participant AI as LLM (optional)
+  participant ST as Studio
+
+  U->>UI: Drop resume.pdf
+  UI->>UI: Client checks (type, size, empty)
+  UI->>API: POST multipart (upload progress)
+  API->>API: Validate bytes (%PDF-, ≤ 5 MB)
+  API->>PDF: getDocumentProxy()
+  PDF-->>API: Lines + font size/weight + columns + link annotations
+  alt Scanned / encrypted / corrupt
+    API-->>UI: 422 { error: NO_TEXT | ENCRYPTED_PDF | CORRUPT_PDF }
+    UI-->>U: Friendly message + how to fix
+  end
+  API->>P: Segment sections, parse entries, contact, links
+  opt API key present
+    API->>AI: Resume text + embedded links
+    AI-->>API: JSON profile
+    API->>API: Ground emails / phones / URLs against PDF
+  end
+  API-->>UI: 200 { profile, meta }
+  UI->>ST: Save to localStorage → open /studio
+  ST-->>U: Live preview · 8 templates · edit · share · download

@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+/* Design tokens — mapped 1:1 from the provided Meta design-system analysis */
+@theme {
+  --font-sans: "Montserrat Variable", "Montserrat", Helvetica, Arial, "Noto Sans", sans-serif;
+
+  --color-primary: #0064e0;
+  --color-primary-deep: #0457cb;
+  --color-primary-soft: #0091ff;
+  --color-fb-blue: #1876f2;
+  --color-oculus: #a121ce;
+  --color-success: #31a24c;
+  --color-attention: #f2a918;
+  --color-warning: #f7b928;
+  --color-critical: #e41e3f;
+  --color-critical-strong: #f0284a;
+  --color-canvas: #ffffff;
+  --color-soft: #f1f4f7;
+  --color-ink-deep: #0a1317;
+  --color-ink: #1c1e21;
+  --color-charcoal: #444950;
+  --color-slate: #4b4c4f;
+  --color-steel: #5d6c7b;
+  --color-stone: #8595a4;
+  --color-hairline: #ced0d4;
+  --color-hairline-soft: #dee3e9;
+  --color-disabled: #bcc0c4;
+
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 16px;
+  --radius-2xl: 24px;
+  --radius-3xl: 32px;
+  --radius-feature: 40px;
+
+  --shadow-panel: rgba(20, 22, 26, 0.3) 0px 1px 4px 0px;
+  --shadow-float: 0 24px 60px -20px rgba(10, 19, 23, 0.35);
+
+  --animate-rise: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-fade: fade 0.25s ease-out both;
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body {
+    @apply bg-canvas text-ink antialiased;
+    font-family: var(--font-sans);
+    letter-spacing: -0.16px;
+  }
+  /* Optimistic VF heading alternates (ss01, ss02) — applied when the face supports them */
+  h1, h2, h3 { font-feature-settings: "ss01", "ss02"; color: var(--color-ink-deep); }
+  :focus-visible { outline: 2px solid var(--color-fb-blue); outline-offset: 2px; }
+  ::selection { background: color-mix(in srgb, var(--color-primary) 22%, transparent); }
+}
+
+@layer components {
+  /* Buttons — always pills (rounded.full) */
+  .btn-primary { letter-spacing:-0.14px;  @apply inline-flex items-center justify-center gap-2 rounded-full text-sm font-bold whitespace-nowrap transition active:scale-[.98] disabled:pointer-events-none disabled:opacity-50 bg-black px-[30px] py-[14px] text-white hover:bg-charcoal; }
+  .btn-buy { letter-spacing:-0.14px;  @apply inline-flex items-center justify-center gap-2 rounded-full text-sm font-bold whitespace-nowrap transition active:scale-[.98] disabled:pointer-events-none disabled:opacity-50 bg-primary px-[30px] py-[14px] text-white hover:bg-primary-deep; }
+  .btn-secondary { letter-spacing:-0.14px;  @apply inline-flex items-center justify-center gap-2 rounded-full text-sm font-bold whitespace-nowrap transition active:scale-[.98] disabled:pointer-events-none disabled:opacity-50 border-2 border-ink-deep px-7 py-3 text-ink-deep hover:bg-ink-deep hover:text-white; }
+  .btn-ghost { letter-spacing:-0.14px;  @apply inline-flex items-center justify-center gap-2 rounded-full text-sm font-bold whitespace-nowrap transition active:scale-[.98] disabled:pointer-events-none disabled:opacity-50 border-2 border-[rgba(10,19,23,0.12)] px-[22px] py-[10px] text-ink-deep hover:border-ink-deep; }
+  .btn-sm { padding: 8px 16px !important; }
+  .pill-tab { @apply inline-flex items-center gap-1.5 rounded-full border border-hairline bg-canvas px-4 py-2 text-sm font-bold text-ink transition whitespace-nowrap hover:border-ink-deep; }
+  .pill-tab[data-active="true"] { border-color: var(--color-ink-deep); background: var(--color-ink-deep); color: #fff; }
+  .icon-btn { @apply inline-grid size-10 place-items-center rounded-full bg-canvas text-ink transition hover:bg-soft; }
+
+  .card { @apply rounded-3xl border border-hairline-soft bg-canvas; }
+  .tile { @apply rounded-xl border border-hairline-soft bg-canvas p-6; }
+
+  .field-label { @apply mb-1.5 block text-xs font-bold text-charcoal; }
+  .input { @apply h-11 w-full rounded-lg border border-hairline bg-canvas px-3 text-[15px] text-ink outline-none transition placeholder:text-stone focus:border-2 focus:border-fb-blue focus:px-[11px]; }
+  textarea.input { @apply h-auto min-h-24 py-2.5 leading-relaxed; }
+
+  .badge { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold; }
+  .scrollbar-none { scrollbar-width: none; }
+  .scrollbar-none::-webkit-scrollbar { display: none; }
+}
