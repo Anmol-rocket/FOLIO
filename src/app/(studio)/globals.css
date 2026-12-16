@@ -1,10 +1,23 @@
 @import "tailwindcss";
 
+/* Metric-matched stand-in for Montserrat on machines without Arial (Linux, many
+   CI / PageSpeed runners). Arimo and Liberation Sans share Arial's metrics, so the
+   same overrides next/font computes for Arial apply. Prevents layout shift when
+   the real font swaps in. */
+@font-face {
+  font-family: "Folio Sans Fallback";
+  src: local("Arial"), local("ArialMT"), local("Arimo"), local("Liberation Sans"), local("LiberationSans");
+  ascent-override: 87.85%;
+  descent-override: 22.78%;
+  line-gap-override: 0%;
+  size-adjust: 110.19%;
+}
+
 /* Design tokens — mapped 1:1 from the provided Meta design-system analysis */
 @theme {
-  --font-sans: "Montserrat Variable", "Montserrat", Helvetica, Arial, "Noto Sans", sans-serif;
+  --font-sans: var(--font-montserrat);
   /* Handwritten accent for annotations next to the illustrations */
-  --font-hand: "Caveat Variable", "Caveat", "Segoe Print", "Bradley Hand", cursive;
+  --font-hand: var(--font-caveat);
 
   --color-primary: #0064e0;
   --color-primary-deep: #0457cb;

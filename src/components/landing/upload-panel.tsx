@@ -61,7 +61,7 @@ export function HeroUpload() {
   return (
     <section id="upload" className="relative mx-auto grid max-w-[1280px] scroll-mt-20 grid-cols-[minmax(0,1fr)] items-center gap-10 px-4 pb-16 pt-12 sm:px-8 lg:grid-cols-[1.12fr_0.88fr] lg:gap-6 lg:pb-24 lg:pt-20">
       <div className="min-w-0">
-        <p className="font-hand -rotate-2 text-[26px] leading-none text-primary">no forms. no fuss. just your PDF.</p>
+        <p className="font-hand -rotate-2 whitespace-nowrap text-[23px] leading-none text-primary sm:text-[26px]">no forms. no fuss. just your PDF.</p>
         <h1 className="mt-5 text-[42px] font-medium leading-[1.06] tracking-[-1.2px] sm:text-[60px] lg:text-[68px]">
           Your resume,
           <br />
@@ -137,7 +137,9 @@ export function HeroUpload() {
 
         {/* Samples as illustrated people */}
         <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-3 text-sm text-charcoal">
-          <span>No resume handy? Borrow one:</span>
+          {/* Label on its own line + role hidden on phones: keeps the wrap identical
+              in every font, so nothing jumps when the web font swaps in (CLS). */}
+          <span className="basis-full">No resume handy? Borrow one:</span>
           {SAMPLES.map((s) => (
             <button
               key={s.path}
@@ -153,7 +155,7 @@ export function HeroUpload() {
                 <Image src={s.avatar} alt="" width={64} height={64} className="ink-illustration size-full object-cover object-top" />
               </span>
               <span className="font-bold text-ink-deep">{s.name}</span>
-              <span className="text-steel">{s.role}</span>
+              <span className="hidden text-steel sm:inline">{s.role}</span>
             </button>
           ))}
         </div>
