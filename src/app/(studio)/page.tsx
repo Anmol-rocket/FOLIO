@@ -5,25 +5,16 @@ import {
   ChevronDown,
   FileSearch,
   FileUp,
-  Globe,
   Layers,
-  LayoutTemplate,
-  Link2,
   PenLine,
   ShieldCheck,
-  Zap,
 } from "lucide-react";
 import { HeroUpload } from "@/components/landing/upload-panel";
+import { FeatureShowcase, PromiseStrip } from "@/components/landing/showcase";
 import { TemplateThumb } from "@/components/landing/template-thumb";
 import { Logo } from "@/components/ui/logo";
 import { TEMPLATES } from "@/templates";
 
-const FEATURES = [
-  { icon: Zap, title: "Zero data entry", body: "Name, experience, projects, skills, education, certifications and links — extracted automatically." },
-  { icon: LayoutTemplate, title: "8 designer templates", body: "From clean Canvas to loud Brutal and print-ready Ledger. Switch instantly, recolour with one click." },
-  { icon: Link2, title: "Share without servers", body: "Get a private link that carries your whole portfolio — no account, no database." },
-  { icon: Globe, title: "Export a real website", body: "Download one self-contained HTML file. Host it free on GitHub Pages, Netlify or Vercel." },
-];
 
 const STEPS = [
   { icon: FileUp, title: "Upload", body: "Drop a text-based PDF resume. We validate the file type, size and content instantly." },
@@ -67,6 +58,7 @@ export default function LandingPage() {
         <div className="mx-auto flex h-16 max-w-[1280px] items-center gap-4 px-4 sm:px-8">
           <Logo />
           <nav className="ml-auto hidden items-center gap-2 md:flex" aria-label="Main">
+            <a className="pill-tab" href="#features">Features</a>
             <a className="pill-tab" href="#how">How it works</a>
             <a className="pill-tab" href="#templates">Templates</a>
             <a className="pill-tab" href="#faq">FAQ</a>
@@ -78,17 +70,9 @@ export default function LandingPage() {
       <main>
         <HeroUpload />
 
-        <section className="mx-auto max-w-[1280px] px-4 sm:px-8" aria-label="Features">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {FEATURES.map((f) => (
-              <div key={f.title} className="rounded-xl border border-hairline-soft px-6 py-8">
-                <f.icon size={28} strokeWidth={1.6} className="text-ink-deep" />
-                <h2 className="mt-5 text-lg font-bold">{f.title}</h2>
-                <p className="mt-1.5 text-sm leading-relaxed text-steel">{f.body}</p>
-              </div>
-            ))}
-          </div>
-        </section>
+        <PromiseStrip />
+
+        <FeatureShowcase />
 
         <section id="templates" className="mx-auto max-w-[1280px] scroll-mt-20 px-4 pt-20 sm:px-8 lg:pt-28">
           <div className="flex flex-wrap items-end justify-between gap-4">
