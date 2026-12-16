@@ -7,9 +7,14 @@
 
 **Upload a PDF resume and get a polished, animated, responsive portfolio website in seconds. No forms, no sign-up, no database.**
 
+### 🔗 Live demo: **[folio-three-ivory-20.vercel.app](https://folio-three-ivory-20.vercel.app/)**
+
+[![Live demo](https://img.shields.io/badge/Live%20demo-folio--three--ivory--20.vercel.app-0064e0?style=for-the-badge&logo=vercel&logoColor=white)](https://folio-three-ivory-20.vercel.app/)
+[![Repo](https://img.shields.io/badge/GitHub-Anmol--rocket%2FFOLIO-0a1317?style=for-the-badge&logo=github)](https://github.com/Anmol-rocket/FOLIO)
+
 Next.js 16 · React 19 · TypeScript · Tailwind CSS v4 · pdf.js · Zod · Vitest
 
-![Folio landing page](docs/screenshots/01-landing.png)
+[![Folio landing page](docs/screenshots/01-landing.png)](https://folio-three-ivory-20.vercel.app/)
 
 </div>
 
@@ -17,6 +22,7 @@ Next.js 16 · React 19 · TypeScript · Tailwind CSS v4 · pdf.js · Zod · Vite
 
 ## Table of contents
 
+0. [Live demo](#live-demo)
 1. [What is Folio?](#what-is-folio)
 2. [Feature highlights](#feature-highlights)
 3. [The 8 templates](#the-8-templates)
@@ -34,6 +40,17 @@ Next.js 16 · React 19 · TypeScript · Tailwind CSS v4 · pdf.js · Zod · Vite
 15. [Design system](#design-system)
 16. [Privacy & security](#privacy--security)
 17. [Known limitations & roadmap](#known-limitations--roadmap)
+
+---
+
+## Live demo
+
+**👉 https://folio-three-ivory-20.vercel.app/** (deployed on Vercel)
+
+Try it in 10 seconds:
+1. Open the link and click **Aarav Mehta** (single-column) or **Priya Nair** (two-column) under *"Try a synthetic sample"*, or drop your own PDF resume.
+2. In the studio, use **‹ ›** to cycle through the 8 templates, switch device frames, and edit anything in the **Content** tab.
+3. Click **Share** for a live link, or **Download** for a self-contained website.
 
 ---
 
@@ -461,6 +478,14 @@ The app UI implements the provided design-system analysis 1:1 as Tailwind v4 `@t
 
 ---
 
+## Deployment
+
+The live demo runs on **Vercel** (zero config: import the GitHub repo, framework preset *Next.js*).
+To enable AI parsing in production, add `ANTHROPIC_API_KEY` (or `OPENAI_API_KEY` / `GEMINI_API_KEY`) under *Project → Settings → Environment Variables* and redeploy.
+Any Node host works too: `npm run build && npm start`.
+
+---
+
 ## Known limitations & roadmap
 
 - Scanned/image-only PDFs are rejected with guidance. There is no OCR, by design.
@@ -473,6 +498,8 @@ The app UI implements the provided design-system analysis 1:1 as Tailwind v4 `@t
 <div align="center">
 
 **Folio** by **Work2Hire** · built for the IIIT Kota × Work2Hire Full Stack Technical Assessment
+
+[Live demo](https://folio-three-ivory-20.vercel.app/) · [Source](https://github.com/Anmol-rocket/FOLIO)
 
 <sub>All sample resumes in `public/samples` are synthetic: people, companies and links are fictional.</sub>
 
