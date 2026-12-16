@@ -24,6 +24,8 @@ export interface RuleParseResult {
   detected: Record<SectionKey | "name" | "headline", boolean>;
   warnings: string[];
   sectionCount: number;
+  /** Canonical section kinds that had a recognised heading AND content. */
+  headings: CanonicalSection[];
 }
 
 interface Section {
@@ -207,11 +209,13 @@ export function parseFromLines(extraction: Pick<PdfExtraction, "lines" | "links"
 
   /* ---------------- Sections ---------------- */
   let sectionCount = 0;
+  const headings: CanonicalSection[] = [];
   const aboutParts: string[] = [];
   for (const s of sections) {
     if (s.kind === "header" || s.kind === "orphan" || s.kind === "contact") continue;
     if (!s.lines.length) continue;
     sectionCount++;
+    headings.push(s.kind);
     switch (s.kind) {
       case "summary":
         aboutParts.push(joinParagraph(s.lines));
@@ -270,7 +274,7 @@ export function parseFromLines(extraction: Pick<PdfExtraction, "lines" | "links"
     contact: Boolean(profile.contact.email || profile.contact.phone || profile.links.length),
   };
 
-  return { profile, detected, warnings, sectionCount };
+  return { profile, detected, warnings, sectionCount, headings };
 }
 
 function joinParagraph(lines: PdfLine[]): string {

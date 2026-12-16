@@ -89,7 +89,11 @@ export function Studio() {
   };
 
   const deferred = useDeferredValue(doc);
-  const html = useMemo(() => (deferred ? renderPortfolioHtml(deferred.profile, deferred.settings) : ""), [deferred]);
+  // Absolute font URLs: the preview document lives at a blob: URL, where "/fonts/…" can't resolve.
+  const html = useMemo(
+    () => (deferred ? renderPortfolioHtml(deferred.profile, deferred.settings, { fontBase: `${window.location.origin}/fonts/` }) : ""),
+    [deferred],
+  );
 
   const onDownload = async () => {
     if (!doc) return;

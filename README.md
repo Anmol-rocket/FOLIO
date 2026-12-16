@@ -147,7 +147,7 @@ Click **Aarav Mehta** or **Priya Nair** under *"Try a synthetic sample"* to run 
 |---|---|
 | `npm run dev` | Start the dev server |
 | `npm run build` · `npm start` | Production build and serve |
-| `npm test` | Run 36 unit tests (parser, grounding, every template, share links) |
+| `npm test` | Run 43 unit tests (parser, resume detection, grounding, every template, share links) |
 | `npm run lint` | Type-check (`tsc --noEmit`) |
 | `npm run parse -- resume.pdf [--rules]` | Parse a PDF from the terminal and print the JSON |
 | `npm run examples` | Regenerate `docs/examples/*.html` for every template |
@@ -263,7 +263,8 @@ sequenceDiagram
 | **One renderer for preview, share and export** | `renderPortfolioHtml()` produces the exact HTML for the preview iframe and the download, so what you see is what you ship. |
 | **Templates are JS-free** | Exports are tiny, fast, secure and hostable anywhere. All interaction is native HTML/CSS (`<details>`, `:hover`, scroll-driven animations). |
 | **Scroll animations use `translate`/`scale`, not `opacity`** | Content is never invisible to screen readers, crawlers or contrast checkers mid-animation, and hover transforms still compose. |
-| **URL-fragment sharing** | Meets the "no database" constraint. Fragments are never sent to servers, which keeps them private. |
+| **URL-fragment sharing** | Meets the "no database" constraint. Fragments are never sent to servers, which keeps them private. The shared page intercepts in-page links (#about, #contact…) and scrolls instead, so the data in the fragment is never overwritten. |
+| **Preview from a blob: URL, not `srcdoc`** | `srcdoc` documents resolve `#section` links against the parent page, which would load the app inside the preview. A blob document owns its URL, so every in-page link scrolls correctly. |
 | **Rule-based first, AI optional** | Deterministic, free, offline and testable. AI adds coverage but is always verified against the source. |
 | **Route groups with two root layouts** | `/p` renders only template CSS (no app styles leaking in), while the app uses Tailwind tokens. |
 
@@ -346,11 +347,25 @@ Errors: `{ "error": { "code": "NO_TEXT", "message": "…" } }` with an HTTP stat
 | `ENCRYPTED_PDF` | 422 | Password-protected | Remove protection |
 | `TOO_MANY_PAGES` | 422 | More than 10 pages | Upload a resume, not a report |
 | `NO_TEXT` | 422 | Scanned or image-only PDF | Export a text-based PDF |
-| `NOT_A_RESUME` | 422 | No sections and no contact details | Check the file |
+| `NOT_A_RESUME` | 422 | Fails the strict resume check (see below) | The exact reason, e.g. “This looks like an invoice, not a resume” |
 | `PARSE_FAILED` | 500 | Unexpected error (logged server-side) | Retry |
 | `NETWORK` | — | Connection lost | Retry |
 
 Uploads are cancellable. If `localStorage` is blocked (private mode), the user is told why.
+
+### Strict resume detection
+
+Before any parsing or AI work, every PDF goes through a scoring gate (`src/lib/parser/detect.ts`):
+
+| Signal | Effect |
+|---|---|
+| Email (+3), phone (+1), LinkedIn/GitHub link (+1), name (+1) | At least **one contact detail is required** |
+| Core sections: Experience, Education, Skills, Projects (+2 each) | At least **two core sections are required** (or one plus dated entries and another section) |
+| Other sections (+1 each, max 2), dated ranges (+1/+2) | Supporting evidence |
+| Invoice/receipt, research-paper, cover-letter, book/report vocabulary (−4 each) | Vetoes weakly structured documents |
+| Long-form prose (> 1,100 words per page) | Vetoed |
+
+A document must reach a score of 9 and pass every requirement. Rejections explain *why* (e.g. “This looks like a research paper, not a resume.”), which is covered by `tests/detect.test.ts`.
 
 ---
 
@@ -446,9 +461,10 @@ scripts/                     # sample generator, CLI parser, example exporter
 npm test
 ```
 
-There are **36 tests** across:
+There are **43 tests** across:
 - **Parser:** names, headlines, contact, links, experience and dates, wrapped bullets, education grades, skill categories, projects and tech stacks, extras. It also checks that missing sections are never invented.
 - **Patterns:** date ranges, part splitting, paren-aware lists, location detection.
+- **Resume detection:** accepts real resumes and rejects invoices, research papers, cover letters, prose, and documents with no contact details or no sections.
 - **LLM grounding:** hallucinated emails and links are dropped.
 - **Templates:** each of the 8 renders a complete, script-free document, survives an empty profile and respects hidden sections.
 - **Share links:** round-trip encode/decode and rejection of corrupted payloads.

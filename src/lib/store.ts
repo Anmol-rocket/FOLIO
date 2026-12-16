@@ -1,6 +1,6 @@
 "use client";
 
-import { ProfileSchema, type ParseResponse, type PortfolioDoc, type PortfolioSettings, type Profile } from "./types";
+import { ProfileSchema, TEMPLATE_IDS, type ParseResponse, type PortfolioDoc, type PortfolioSettings, type Profile, type TemplateId } from "./types";
 import { getTemplate } from "@/templates";
 
 /**
@@ -14,8 +14,32 @@ export interface StoredDoc extends PortfolioDoc {
   original: Profile;
 }
 
+const PREF_KEY = "folio:preferred-template";
+export const PREF_EVENT = "folio:preferred-template";
+
+/** Template the visitor picked on the landing page before uploading (if any). */
+export function getPreferredTemplate(): TemplateId | null {
+  try {
+    const id = window.localStorage.getItem(PREF_KEY);
+    return id && (TEMPLATE_IDS as readonly string[]).includes(id) ? (id as TemplateId) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setPreferredTemplate(id: TemplateId | null) {
+  try {
+    if (id) window.localStorage.setItem(PREF_KEY, id);
+    else window.localStorage.removeItem(PREF_KEY);
+  } catch {
+    /* storage unavailable — preference just won't persist */
+  }
+  window.dispatchEvent(new CustomEvent(PREF_EVENT, { detail: id }));
+}
+
 export function defaultSettings(): PortfolioSettings {
-  return { template: "studio", accent: getTemplate("studio").accents[0], hidden: [] };
+  const id = (typeof window !== "undefined" && getPreferredTemplate()) || "studio";
+  return { template: id, accent: getTemplate(id).accents[0], hidden: [] };
 }
 
 export function docFromParse(res: ParseResponse): StoredDoc {

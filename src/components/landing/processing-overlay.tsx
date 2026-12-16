@@ -43,7 +43,7 @@ export function ProcessingOverlay({
               <li key={label} className="flex items-center gap-3 text-sm">
                 <span
                   className={`grid size-6 shrink-0 place-items-center rounded-full transition ${
-                    done ? "bg-success text-white" : active ? "bg-primary text-white" : "bg-soft text-steel"
+                    done ? "bg-ink-deep text-white" : active ? "bg-primary text-white" : "bg-soft text-steel"
                   }`}
                 >
                   {done ? <Check size={14} strokeWidth={3} /> : active ? <Loader2 size={14} className="animate-spin" /> : <span className="size-1.5 rounded-full bg-current" />}

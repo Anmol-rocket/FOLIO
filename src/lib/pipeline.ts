@@ -2,6 +2,7 @@ import { AppError } from "./errors";
 import { getLlmConfig, llmParse } from "./llm";
 import { extractPdf } from "./pdf/extract";
 import { parseFromLines } from "./parser";
+import { assessResume } from "./parser/detect";
 import { classifyUrl, normalizeUrl, urlKey } from "./parser/patterns";
 import type { ParseResponse, Profile, SectionKey } from "./types";
 
@@ -37,6 +38,12 @@ export async function processResume(
   }
 
   const rules = parseFromLines(extraction);
+
+  // Strict gate: decide it's really a resume before doing any further (or paid AI) work.
+  const assessment = assessResume(extraction.lines, extraction.pages, extraction.links, rules.profile, rules.headings);
+  if (!assessment.isResume) {
+    throw new AppError("NOT_A_RESUME", assessment.reason, 422);
+  }
   const warnings = [...rules.warnings];
   let profile = rules.profile;
   let engine: "rules" | "ai" = "rules";
@@ -58,16 +65,6 @@ export async function processResume(
       console.warn("[folio] LLM parse failed, using rule-based result:", (err as Error).message);
       warnings.push("AI parsing was unavailable, so the built-in parser was used.");
     }
-  }
-
-  const hasContent =
-    profile.experience.length + profile.education.length + profile.projects.length + profile.skills.length > 0;
-  if (!hasContent && !profile.contact.email && !profile.contact.phone) {
-    throw new AppError(
-      "NOT_A_RESUME",
-      "We couldn't find resume sections or contact details in this document.",
-      422,
-    );
   }
 
   return {

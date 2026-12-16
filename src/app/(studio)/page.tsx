@@ -12,6 +12,7 @@ import {
 import { HeroUpload } from "@/components/landing/upload-panel";
 import { FeatureShowcase, PromiseStrip } from "@/components/landing/showcase";
 import { TemplateThumb } from "@/components/landing/template-thumb";
+import { MobileMenu, UseTemplateButton } from "@/components/landing/landing-actions";
 import { Logo } from "@/components/ui/logo";
 import { TEMPLATES } from "@/templates";
 
@@ -64,6 +65,7 @@ export default function LandingPage() {
             <a className="pill-tab" href="#faq">FAQ</a>
           </nav>
           <a href="#upload" className="btn-primary btn-sm ml-auto md:ml-2">Upload resume</a>
+          <MobileMenu />
         </div>
       </header>
 
@@ -78,18 +80,18 @@ export default function LandingPage() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <h2 className="text-[28px] font-medium leading-tight sm:text-4xl">Eight looks. One upload.</h2>
-              <p className="mt-2 max-w-xl text-charcoal">Every template is responsive, gently animated on scroll and hides anything your resume doesn&rsquo;t include. Hover a card to preview it live.</p>
+              <p className="mt-2 max-w-xl text-charcoal">Every template is responsive, gently animated on scroll and hides anything your resume doesn&rsquo;t include. Hover a card to preview it, then pick the one you like.</p>
             </div>
             <a href="#upload" className="btn-ghost">Start with your resume <ArrowRight size={16} /></a>
           </div>
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {TEMPLATES.map((t) => (
-              <article key={t.id} className="group overflow-hidden rounded-3xl border border-hairline-soft bg-canvas transition duration-300 hover:-translate-y-1 hover:border-hairline hover:shadow-float">
+              <article key={t.id} className="group flex flex-col overflow-hidden rounded-3xl border border-hairline-soft bg-canvas transition duration-300 hover:-translate-y-1 hover:border-hairline hover:shadow-float">
                 <div className="border-b border-hairline-soft" style={{ background: t.swatch[0] }}>
                   <TemplateThumb id={t.id} />
                 </div>
-                <div className="p-6">
-                  <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-1 flex-col items-start p-6">
+                  <div className="flex w-full items-center justify-between gap-2">
                     <h3 className="text-xl font-bold">{t.name}</h3>
                     <div className="flex -space-x-1.5">
                       {t.accents.slice(0, 4).map((c) => (
@@ -99,6 +101,9 @@ export default function LandingPage() {
                   </div>
                   <p className="mt-0.5 text-sm font-bold text-primary">{t.tagline}</p>
                   <p className="mt-2 text-sm leading-relaxed text-steel">{t.description}</p>
+                  <div className="mt-auto">
+                    <UseTemplateButton id={t.id} name={t.name} />
+                  </div>
                 </div>
               </article>
             ))}

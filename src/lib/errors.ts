@@ -40,7 +40,7 @@ export const ERROR_COPY: Record<ErrorCode, { title: string; hint: string }> = {
   },
   NOT_A_RESUME: {
     title: "This doesn't look like a resume",
-    hint: "We couldn't find a name, contact details or typical resume sections. Check that you uploaded the right file.",
+    hint: "Upload your resume or CV as a PDF. It should include your contact details and sections such as Experience, Education, Skills or Projects.",
   },
   PARSE_FAILED: { title: "Something went wrong", hint: "Please try again. If it keeps failing, try a different export of your resume." },
   NETWORK: { title: "Connection problem", hint: "Check your internet connection and try again." },

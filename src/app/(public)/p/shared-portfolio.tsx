@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cleanProfile } from "@/lib/render";
 import { decodeShare } from "@/lib/share";
 import type { PortfolioSettings, Profile } from "@/lib/types";
@@ -11,19 +11,52 @@ type State = { status: "loading" } | { status: "invalid" } | { status: "ok"; pro
 /**
  * Renders a portfolio straight from the URL fragment (#…). Nothing is fetched
  * from a server — the link itself carries the compressed portfolio.
+ *
+ * Because the fragment holds the data, the templates' in-page links
+ * (#about, #contact, "Scroll", …) must not replace it. Those clicks are
+ * intercepted and turned into smooth scrolling, so the share URL never changes.
  */
 export function SharedPortfolio() {
   const [state, setState] = useState<State>({ status: "loading" });
+  const loaded = useRef(false);
 
   useEffect(() => {
     const read = () => {
-      const decoded = window.location.hash.length > 1 ? decodeShare(window.location.hash) : null;
-      setState(decoded ? { status: "ok", profile: cleanProfile(decoded.profile), settings: decoded.settings } : { status: "invalid" });
+      const hash = window.location.hash;
+      const decoded = hash.length > 1 ? decodeShare(hash) : null;
+      if (decoded) {
+        loaded.current = true;
+        setState({ status: "ok", profile: cleanProfile(decoded.profile), settings: decoded.settings });
+      } else if (!loaded.current) {
+        setState({ status: "invalid" });
+      }
+      // A short, non-data hash after load (e.g. typed manually) is simply ignored.
     };
     read();
     window.addEventListener("hashchange", read);
     return () => window.removeEventListener("hashchange", read);
   }, []);
+
+  useEffect(() => {
+    if (state.status !== "ok") return;
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const link = (e.target as Element | null)?.closest?.("a[href^='#']") as HTMLAnchorElement | null;
+      if (!link) return;
+      e.preventDefault();
+      const id = decodeURIComponent(link.getAttribute("href")!.slice(1));
+      const target = id === "top" || !id ? document.body : document.getElementById(id);
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (target === document.body) window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+      else target?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      if (target instanceof HTMLElement && target !== document.body) {
+        target.setAttribute("tabindex", "-1");
+        target.focus({ preventScroll: true });
+      }
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, [state.status]);
 
   if (state.status === "loading") return null;
   if (state.status === "invalid") {
